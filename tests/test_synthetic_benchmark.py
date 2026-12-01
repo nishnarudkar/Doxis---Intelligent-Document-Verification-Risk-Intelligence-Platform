@@ -4,16 +4,15 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import date
 
 import fitz
 import pytest
 
 from modules.document_intelligence.ocr import OCRResult
+from modules.document_intelligence.ingestion import DocumentError
+from modules.integration.analysis import analyze_document
 from public_datasets.evaluation import synthetic_benchmark as sb
-from schemas.common import CheckStatus
-from schemas.extraction import ExtractionResult
-from schemas.verification import DetectionResult, VerificationCheck, VerificationResult
+from schemas.extraction import ExtractedField
 from scripts import evaluate_synthetic_benchmark
 
 APP = "Application ID:\nA-1\nApplicant:\nAsha (Fictional)\nEmail:\n{email}\nRequested Service:\nDemo\n"
@@ -50,95 +49,68 @@ def bench(tmp_path):
     return root
 
 
-def statuses(kind, text, detections=(), required=(), reference=date(2026, 12, 1)):
-    extraction = ExtractionResult(filename="x.pdf", source_file_hash="a" * 64, page_count=1)
-    result = sb.reference_verify(sb.VerifyInput(extraction, text, kind, list(detections), set(required), reference))
-    VerificationResult.model_validate(result.model_dump(mode="json"))  # shared contract
-    assert {c.rule_id for c in result.checks} == set(sb.SIGNALS)
-    return {c.rule_id: c.status for c in result.checks}
-
-
-def qr(payload):
-    return DetectionResult(element="qr", detected=True, decoded_data=payload, method="test")
-
-
-@pytest.mark.parametrize("line,status", [("Email:\n[BLANK]", "missing"), ("Email:\nRequested Service:\nDemo", "missing"),
-                                         ("Email: a@b.invalid", "pass")])
-def test_missing_required_field(line, status):
-    text = f"Application ID: A-1\nApplicant: Asha\n{line}\nRequested Service: Demo"
-    assert statuses("application", text)["missing_required_field"].value == status
-
-
-@pytest.mark.parametrize("payload,status", [
-    ('{"name": "Mira Shah"}', CheckStatus.PASS), ('{"name": "Riya Shah"}', CheckStatus.MISMATCH),
-    (None, CheckStatus.UNREADABLE), ("not json", CheckStatus.UNREADABLE), ("[1]", CheckStatus.UNREADABLE)])
-def test_qr_payload(payload, status):
-    assert statuses("certificate", "Name:\nMira  Shah", [qr(payload)])["qr_payload_mismatch"] == status
-
-
-def test_no_qr_is_not_applicable():
-    assert statuses("certificate", "x")["qr_payload_mismatch"] == CheckStatus.NOT_APPLICABLE
-
-
-@pytest.mark.parametrize("text,status", [
-    ("Start Date: 2026-12-01\nEnd Date: 2027-11-30", CheckStatus.PASS),
-    ("Start Date: 2026-12-01\nClause 2 - Start Date: 2026-12-15", CheckStatus.MISMATCH),
-    ("Start Date: 2028-12-01\nEnd Date: 2027-11-30", CheckStatus.MISMATCH),
-    ("Nothing here", CheckStatus.NOT_APPLICABLE)])
-def test_dates(text, status):
-    assert statuses("rental_agreement", text)["date_inconsistency"] == status
-
-
-@pytest.mark.parametrize("kind,text,status", [
-    ("invoice", "Item A: INR 5,000.00\nTax: INR 900.00\nTotal Amount: INR 5,900.00", CheckStatus.PASS),
-    ("invoice", "Item A: INR 5,000.00\nTax: INR 900.00\nTotal Amount: INR 6,900.00", CheckStatus.MISMATCH),
-    ("academic_marksheet", "Maths: 78\nAI: 82\nPrinted Total: 160", CheckStatus.PASS),
-    ("academic_marksheet", "Maths: 78\nAI: 82\nPrinted Total: 150", CheckStatus.MISMATCH),
-    ("certificate", "Total Amount: 5", CheckStatus.NOT_APPLICABLE)])
-def test_arithmetic(kind, text, status):
-    assert statuses(kind, text)["arithmetic_inconsistency"] == status
-
-
-@pytest.mark.parametrize("expiry,status", [("2024-01-01", CheckStatus.MISMATCH), ("2026-12-01", CheckStatus.PASS),
-                                           ("2030-01-01", CheckStatus.PASS), ("soon", CheckStatus.NOT_APPLICABLE)])
-def test_expiry(expiry, status):
-    assert statuses("identity_document", f"Expiry Date: {expiry}")["expired_identity_document"] == status
-
-
-def test_missing_visual_element():
-    stamp = DetectionResult(element="stamp", detected=True, method="t")
-    assert statuses("invoice", "", [stamp], ["stamp"])["missing_visual_element"] == CheckStatus.PASS
-    assert statuses("invoice", "", [], ["stamp"])["missing_visual_element"] == CheckStatus.MISSING
-
-
 def test_benchmark_runs_and_separates_signals(bench):
     before = {p: p.read_bytes() for p in bench.rglob("*") if p.is_file()}
     report = sb.evaluate_benchmark(bench)
     row = report["signals"]["missing_required_field"]
     assert (row["tp"], row["fp"], row["fn"], row["tn"]) == (1, 0, 0, 1)
     assert report["classification_metrics"]["accuracy"] == 1
-    assert report["extraction_metrics"]["micro"]["f1"] is None  # no LLM: unsupported, not zero
+    assert report["extraction_metrics"]["micro"]["f1"] == 1
+    assert report["cases"][1]["fabricated_fields"] == []
+    risk = report["risk_explainability"]
+    assert risk["contributions"] == risk["explained"] > 0
     assert report["ocr_metrics"]["mean_cer"] is None            # text layer: OCR not exercised
-    assert "field_extraction" in report["unsupported_metrics"]
     assert "fraud" not in json.dumps(report["signals"])
     assert before == {p: p.read_bytes() for p in bench.rglob("*") if p.is_file()}
     assert sb.evaluate_benchmark(bench)["content_sha256"] == report["content_sha256"]
     assert "not** exercised" in sb.to_markdown(report) and "signals,missing_required_field,1" in sb.to_csv(report)
 
 
-def test_custom_verifier_and_unimplemented_signals(bench):
-    def engine(inp):
-        return VerificationResult(source_file_hash=inp.extraction.source_file_hash, checks=[VerificationCheck(
-            check_name="x", rule_id="missing_required_field", status=CheckStatus.PASS, description="")])
-    def undecided(inp):
-        return VerificationResult(source_file_hash=inp.extraction.source_file_hash, checks=[VerificationCheck(
-            check_name="x", rule_id=s, status=CheckStatus.UNREADABLE, description="") for s in sb.SIGNALS])
-    rows = sb.evaluate_benchmark(bench, verify_fn=undecided)["signals"]
-    assert all(r["unsupported"] == 2 and r["fn"] == r["tn"] == 0 for r in rows.values())
-    report = sb.evaluate_benchmark(bench, verify_fn=engine)
-    assert report["config"]["verifier"] == "engine"
-    assert report["signals"]["missing_required_field"]["fn"] == 1
-    assert report["signals"]["qr_payload_mismatch"]["unsupported"] == 2
+def test_pipeline_receives_no_ground_truth(bench):
+    seen = []
+
+    def spy(content, filename, **kw):
+        seen.append((filename, kw))
+        return analyze_document(content, filename, **kw)
+    sb.evaluate_benchmark(bench, analyze=spy)
+    assert len(seen) == 2
+    for _, kw in seen:
+        assert set(kw) == {"expected_elements", "today", "ocr", "use_llm", "model", "text_source"}
+
+
+def test_unprocessable_document_is_skipped(bench):
+    def broken(content, filename, **kw):
+        raise DocumentError("no memory")
+    report = sb.evaluate_benchmark(bench, analyze=broken)
+    assert report["skip_reasons"] == {"document_error": 2} and "skipped" in sb.to_markdown(report)
+
+
+def test_crashed_detector_is_unsupported(bench):
+    def flaky(content, filename, **kw):
+        result = analyze_document(content, filename, **kw)
+        for d in result.report.verification.detections:
+            d.detected, d.notes = False, ["Detector error: x"]
+        return result
+    rows = sb.evaluate_benchmark(bench, analyze=flaky)["visual_elements"]
+    assert all(r["unsupported"] == 2 and r["fn"] == 0 for r in rows.values())
+
+
+def test_system_errors_are_misses_not_hidden(bench):
+    def blind(content, filename, **kw):
+        result = analyze_document(content, filename, **kw)
+        result.report.verification.checks = []
+        return result
+    row = sb.evaluate_benchmark(bench, analyze=blind)["signals"]["missing_required_field"]
+    assert (row["tp"], row["fn"], row["tn"]) == (0, 1, 1)
+
+
+def test_fabricated_value_is_reported(bench):
+    def liar(content, filename, **kw):
+        result = analyze_document(content, filename, **kw)
+        result.report.extraction.extracted_fields["email"] = ExtractedField(value="x@y.invalid")
+        return result
+    report = sb.evaluate_benchmark(bench, analyze=liar)
+    assert report["cases"][1]["fabricated_fields"] == ["email"] and "fabricated" in sb.to_markdown(report)
 
 
 class LineOCR:

@@ -389,7 +389,9 @@ def test_noisy_is_seeded_and_order_independent():
 
 def test_oracle_text_uses_real_classifier():
     out = pred.OracleTextPredictor()(sample(ocr_ground_truth="INVOICE subtotal amount due"))
-    assert out["classification_label"] == "invoice" and out["extracted_fields"] is None and "ocr_text" not in out
+    assert out["classification_label"] == "invoice" and "ocr_text" not in out
+    free_form = sample(ocr_ground_truth="INVOICE", metadata={"open_vocabulary_fields": True})
+    assert pred.OracleTextPredictor()(free_form)["extracted_fields"] is None
 
 
 def llm(monkeypatch, response):
