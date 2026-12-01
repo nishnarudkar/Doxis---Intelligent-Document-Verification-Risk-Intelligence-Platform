@@ -1,0 +1,37 @@
+=================================================================
+Doxis Synthetic Invoice Verification Dataset
+=================================================================
+
+Version: 1.0.0
+Total documents: 300
+Document type: Synthetic invoice
+
+CATEGORY DISTRIBUTION
+-----------------------------------------------------------------
+valid                               80
+qr_missing                          35
+qr_mismatch                         35
+barcode_missing                     25
+stamp_missing                       30
+signature_missing                   30
+metadata_anomalies                  25
+field_inconsistencies               25
+multiple_issues                     15
+-----------------------------------------------------------------
+TOTAL                              300
+
+OUTPUT FILES
+-----------------------------------------------------------------
+data/test_samples/
+data/ground_truth.json
+data/mock_extraction/mock_extraction.json
+data/dataset_manifest.json
+data/generation_report.txt
+
+DATASET SAFETY
+-----------------------------------------------------------------
+Synthetic data only.
+No real customer information.
+No authenticity verdicts.
+No fraud probabilities.
+Actual detector performance must be measured separately.

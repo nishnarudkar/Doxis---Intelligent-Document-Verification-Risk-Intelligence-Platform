@@ -1,0 +1,41 @@
+{
+  "dataset_name": "Doxis Synthetic Invoice Verification Dataset",
+  "version": "1.0.0",
+  "total_documents": 300,
+  "synthetic_only": true,
+  "random_seed": 42,
+  "document_type": "invoice",
+  "categories": {
+    "valid": 80,
+    "qr_missing": 35,
+    "qr_mismatch": 35,
+    "barcode_missing": 25,
+    "stamp_missing": 30,
+    "signature_missing": 30,
+    "metadata_anomalies": 25,
+    "field_inconsistencies": 25,
+    "multiple_issues": 15
+  },
+  "outputs": {
+    "pdf_directory": "data/test_samples/",
+    "ground_truth": "data/ground_truth.json",
+    "mock_extraction": "data/mock_extraction/mock_extraction.json",
+    "generation_report": "data/generation_report.txt"
+  },
+  "integrity_checks": {
+    "unique_document_ids": true,
+    "pdf_open_check": true,
+    "page_count_check": true,
+    "ground_truth_count_check": true,
+    "sha256_per_pdf": true
+  },
+  "important_notes": [
+    "All documents are synthetic.",
+    "Ground truth represents intended test conditions.",
+    "Actual detection results must be measured separately.",
+    "Metadata anomalies are not proof of fraud.",
+    "Stamp detection does not prove stamp authenticity.",
+    "Signature detection does not verify signer identity.",
+    "Unreadable labels require detector-level validation."
+  ]
+}

@@ -1,0 +1,7202 @@
+[
+  {
+    "document_id": "INV-0001",
+    "file": "data/test_samples/valid/INV-0001.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0001",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 1627.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0002",
+    "file": "data/test_samples/valid/INV-0002.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0002",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 1754.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0003",
+    "file": "data/test_samples/valid/INV-0003.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0003",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 1882.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0004",
+    "file": "data/test_samples/valid/INV-0004.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0004",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 2009.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0005",
+    "file": "data/test_samples/valid/INV-0005.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0005",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 2137.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0006",
+    "file": "data/test_samples/valid/INV-0006.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0006",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 2264.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0007",
+    "file": "data/test_samples/valid/INV-0007.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0007",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 2392.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0008",
+    "file": "data/test_samples/valid/INV-0008.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0008",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 2519.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0009",
+    "file": "data/test_samples/valid/INV-0009.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0009",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 2647.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0010",
+    "file": "data/test_samples/valid/INV-0010.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0010",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 2774.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0011",
+    "file": "data/test_samples/valid/INV-0011.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0011",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 2901.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0012",
+    "file": "data/test_samples/valid/INV-0012.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0012",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 3029.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0013",
+    "file": "data/test_samples/valid/INV-0013.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0013",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 3156.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0014",
+    "file": "data/test_samples/valid/INV-0014.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0014",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 3284.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0015",
+    "file": "data/test_samples/valid/INV-0015.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0015",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 3411.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0016",
+    "file": "data/test_samples/valid/INV-0016.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0016",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 3539.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0017",
+    "file": "data/test_samples/valid/INV-0017.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0017",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 3666.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0018",
+    "file": "data/test_samples/valid/INV-0018.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0018",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 3794.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0019",
+    "file": "data/test_samples/valid/INV-0019.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0019",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 3921.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0020",
+    "file": "data/test_samples/valid/INV-0020.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0020",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 4049.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0021",
+    "file": "data/test_samples/valid/INV-0021.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0021",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 4176.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0022",
+    "file": "data/test_samples/valid/INV-0022.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0022",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 4303.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0023",
+    "file": "data/test_samples/valid/INV-0023.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0023",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 4431.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0024",
+    "file": "data/test_samples/valid/INV-0024.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0024",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 4558.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0025",
+    "file": "data/test_samples/valid/INV-0025.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0025",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 4686.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0026",
+    "file": "data/test_samples/valid/INV-0026.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0026",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 4813.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0027",
+    "file": "data/test_samples/valid/INV-0027.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0027",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 4941.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0028",
+    "file": "data/test_samples/valid/INV-0028.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0028",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-29",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 5068.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0029",
+    "file": "data/test_samples/valid/INV-0029.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0029",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-30",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 5196.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0030",
+    "file": "data/test_samples/valid/INV-0030.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0030",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-01-31",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 5323.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0031",
+    "file": "data/test_samples/valid/INV-0031.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0031",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 5450.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0032",
+    "file": "data/test_samples/valid/INV-0032.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0032",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 5578.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0033",
+    "file": "data/test_samples/valid/INV-0033.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0033",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 5705.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0034",
+    "file": "data/test_samples/valid/INV-0034.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0034",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 5833.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0035",
+    "file": "data/test_samples/valid/INV-0035.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0035",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 5960.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0036",
+    "file": "data/test_samples/valid/INV-0036.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0036",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 6088.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0037",
+    "file": "data/test_samples/valid/INV-0037.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0037",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 6215.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0038",
+    "file": "data/test_samples/valid/INV-0038.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0038",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 6343.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0039",
+    "file": "data/test_samples/valid/INV-0039.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0039",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 6470.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0040",
+    "file": "data/test_samples/valid/INV-0040.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0040",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 6598.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0041",
+    "file": "data/test_samples/valid/INV-0041.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0041",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 6725.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0042",
+    "file": "data/test_samples/valid/INV-0042.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0042",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 6852.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0043",
+    "file": "data/test_samples/valid/INV-0043.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0043",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 6980.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0044",
+    "file": "data/test_samples/valid/INV-0044.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0044",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 7107.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0045",
+    "file": "data/test_samples/valid/INV-0045.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0045",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 7235.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0046",
+    "file": "data/test_samples/valid/INV-0046.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0046",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 7362.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0047",
+    "file": "data/test_samples/valid/INV-0047.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0047",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 7490.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0048",
+    "file": "data/test_samples/valid/INV-0048.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0048",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 7617.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0049",
+    "file": "data/test_samples/valid/INV-0049.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0049",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 7745.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0050",
+    "file": "data/test_samples/valid/INV-0050.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0050",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 7872.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0051",
+    "file": "data/test_samples/valid/INV-0051.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0051",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 7999.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0052",
+    "file": "data/test_samples/valid/INV-0052.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0052",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 8127.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0053",
+    "file": "data/test_samples/valid/INV-0053.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0053",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 8254.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0054",
+    "file": "data/test_samples/valid/INV-0054.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0054",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 8382.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0055",
+    "file": "data/test_samples/valid/INV-0055.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0055",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 8509.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0056",
+    "file": "data/test_samples/valid/INV-0056.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0056",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 8637.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0057",
+    "file": "data/test_samples/valid/INV-0057.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0057",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 8764.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0058",
+    "file": "data/test_samples/valid/INV-0058.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0058",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-02-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 8892.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0059",
+    "file": "data/test_samples/valid/INV-0059.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0059",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 9019.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0060",
+    "file": "data/test_samples/valid/INV-0060.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0060",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 9147.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0061",
+    "file": "data/test_samples/valid/INV-0061.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0061",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 9274.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0062",
+    "file": "data/test_samples/valid/INV-0062.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0062",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 9401.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0063",
+    "file": "data/test_samples/valid/INV-0063.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0063",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 9529.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0064",
+    "file": "data/test_samples/valid/INV-0064.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0064",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 9656.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0065",
+    "file": "data/test_samples/valid/INV-0065.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0065",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 9784.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0066",
+    "file": "data/test_samples/valid/INV-0066.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0066",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 9911.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0067",
+    "file": "data/test_samples/valid/INV-0067.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0067",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 10039.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0068",
+    "file": "data/test_samples/valid/INV-0068.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0068",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 10166.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0069",
+    "file": "data/test_samples/valid/INV-0069.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0069",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 10294.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0070",
+    "file": "data/test_samples/valid/INV-0070.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0070",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 10421.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0071",
+    "file": "data/test_samples/valid/INV-0071.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0071",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 10548.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0072",
+    "file": "data/test_samples/valid/INV-0072.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0072",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 10676.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0073",
+    "file": "data/test_samples/valid/INV-0073.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0073",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 10803.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0074",
+    "file": "data/test_samples/valid/INV-0074.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0074",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 10931.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0075",
+    "file": "data/test_samples/valid/INV-0075.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0075",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 11058.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0076",
+    "file": "data/test_samples/valid/INV-0076.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0076",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 11186.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0077",
+    "file": "data/test_samples/valid/INV-0077.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0077",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 11313.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0078",
+    "file": "data/test_samples/valid/INV-0078.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0078",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 11441.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0079",
+    "file": "data/test_samples/valid/INV-0079.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0079",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 11568.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0080",
+    "file": "data/test_samples/valid/INV-0080.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0080",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 11696.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0081",
+    "file": "data/test_samples/qr_missing/INV-0081.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0081",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 11823.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0082",
+    "file": "data/test_samples/qr_missing/INV-0082.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0082",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 11950.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0083",
+    "file": "data/test_samples/qr_missing/INV-0083.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0083",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 12078.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0084",
+    "file": "data/test_samples/qr_missing/INV-0084.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0084",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 12205.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0085",
+    "file": "data/test_samples/qr_missing/INV-0085.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0085",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 12333.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0086",
+    "file": "data/test_samples/qr_missing/INV-0086.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0086",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 12460.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0087",
+    "file": "data/test_samples/qr_missing/INV-0087.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0087",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-29",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 12588.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0088",
+    "file": "data/test_samples/qr_missing/INV-0088.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0088",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-30",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 12715.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0089",
+    "file": "data/test_samples/qr_missing/INV-0089.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0089",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-03-31",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 12843.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0090",
+    "file": "data/test_samples/qr_missing/INV-0090.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0090",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 12970.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0091",
+    "file": "data/test_samples/qr_missing/INV-0091.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0091",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 13097.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0092",
+    "file": "data/test_samples/qr_missing/INV-0092.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0092",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 13225.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0093",
+    "file": "data/test_samples/qr_missing/INV-0093.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0093",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 13352.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0094",
+    "file": "data/test_samples/qr_missing/INV-0094.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0094",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 13480.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0095",
+    "file": "data/test_samples/qr_missing/INV-0095.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0095",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 13607.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0096",
+    "file": "data/test_samples/qr_missing/INV-0096.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0096",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 13735.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0097",
+    "file": "data/test_samples/qr_missing/INV-0097.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0097",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 13862.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0098",
+    "file": "data/test_samples/qr_missing/INV-0098.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0098",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 13990.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0099",
+    "file": "data/test_samples/qr_missing/INV-0099.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0099",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 14117.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0100",
+    "file": "data/test_samples/qr_missing/INV-0100.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0100",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 14245.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0101",
+    "file": "data/test_samples/qr_missing/INV-0101.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0101",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 14372.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0102",
+    "file": "data/test_samples/qr_missing/INV-0102.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0102",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 14499.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0103",
+    "file": "data/test_samples/qr_missing/INV-0103.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0103",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 14627.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0104",
+    "file": "data/test_samples/qr_missing/INV-0104.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0104",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 14754.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0105",
+    "file": "data/test_samples/qr_missing/INV-0105.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0105",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 14882.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0106",
+    "file": "data/test_samples/qr_missing/INV-0106.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0106",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 15009.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0107",
+    "file": "data/test_samples/qr_missing/INV-0107.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0107",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 15137.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0108",
+    "file": "data/test_samples/qr_missing/INV-0108.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0108",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 15264.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0109",
+    "file": "data/test_samples/qr_missing/INV-0109.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0109",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 15392.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0110",
+    "file": "data/test_samples/qr_missing/INV-0110.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0110",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 15519.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0111",
+    "file": "data/test_samples/qr_missing/INV-0111.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0111",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 15646.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0112",
+    "file": "data/test_samples/qr_missing/INV-0112.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0112",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 15774.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0113",
+    "file": "data/test_samples/qr_missing/INV-0113.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0113",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 15901.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0114",
+    "file": "data/test_samples/qr_missing/INV-0114.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0114",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 16029.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0115",
+    "file": "data/test_samples/qr_missing/INV-0115.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0115",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 16156.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0116",
+    "file": "data/test_samples/qr_mismatch/INV-0116.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0116",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 16284.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0117",
+    "file": "data/test_samples/qr_mismatch/INV-0117.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0117",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 16411.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0118",
+    "file": "data/test_samples/qr_mismatch/INV-0118.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0118",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-29",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 16539.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0119",
+    "file": "data/test_samples/qr_mismatch/INV-0119.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0119",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-04-30",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 16666.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0120",
+    "file": "data/test_samples/qr_mismatch/INV-0120.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0120",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 16794.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0121",
+    "file": "data/test_samples/qr_mismatch/INV-0121.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0121",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 16921.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0122",
+    "file": "data/test_samples/qr_mismatch/INV-0122.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0122",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 17048.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0123",
+    "file": "data/test_samples/qr_mismatch/INV-0123.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0123",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 17176.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0124",
+    "file": "data/test_samples/qr_mismatch/INV-0124.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0124",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 17303.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0125",
+    "file": "data/test_samples/qr_mismatch/INV-0125.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0125",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 17431.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0126",
+    "file": "data/test_samples/qr_mismatch/INV-0126.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0126",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 17558.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0127",
+    "file": "data/test_samples/qr_mismatch/INV-0127.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0127",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 17686.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0128",
+    "file": "data/test_samples/qr_mismatch/INV-0128.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0128",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 17813.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0129",
+    "file": "data/test_samples/qr_mismatch/INV-0129.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0129",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 17941.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0130",
+    "file": "data/test_samples/qr_mismatch/INV-0130.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0130",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 18068.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0131",
+    "file": "data/test_samples/qr_mismatch/INV-0131.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0131",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 18195.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0132",
+    "file": "data/test_samples/qr_mismatch/INV-0132.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0132",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 18323.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0133",
+    "file": "data/test_samples/qr_mismatch/INV-0133.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0133",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 18450.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0134",
+    "file": "data/test_samples/qr_mismatch/INV-0134.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0134",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 18578.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0135",
+    "file": "data/test_samples/qr_mismatch/INV-0135.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0135",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 18705.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0136",
+    "file": "data/test_samples/qr_mismatch/INV-0136.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0136",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 18833.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0137",
+    "file": "data/test_samples/qr_mismatch/INV-0137.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0137",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 18960.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0138",
+    "file": "data/test_samples/qr_mismatch/INV-0138.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0138",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 19088.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0139",
+    "file": "data/test_samples/qr_mismatch/INV-0139.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0139",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 19215.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0140",
+    "file": "data/test_samples/qr_mismatch/INV-0140.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0140",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 19343.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0141",
+    "file": "data/test_samples/qr_mismatch/INV-0141.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0141",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 19470.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0142",
+    "file": "data/test_samples/qr_mismatch/INV-0142.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0142",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 19597.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0143",
+    "file": "data/test_samples/qr_mismatch/INV-0143.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0143",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 19725.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0144",
+    "file": "data/test_samples/qr_mismatch/INV-0144.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0144",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 19852.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0145",
+    "file": "data/test_samples/qr_mismatch/INV-0145.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0145",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 19980.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0146",
+    "file": "data/test_samples/qr_mismatch/INV-0146.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0146",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 20107.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0147",
+    "file": "data/test_samples/qr_mismatch/INV-0147.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0147",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 20235.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0148",
+    "file": "data/test_samples/qr_mismatch/INV-0148.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0148",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-29",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 20362.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0149",
+    "file": "data/test_samples/qr_mismatch/INV-0149.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0149",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-30",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 20490.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0150",
+    "file": "data/test_samples/qr_mismatch/INV-0150.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0150",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-05-31",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 20617.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0151",
+    "file": "data/test_samples/barcode_missing/INV-0151.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0151",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 20744.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0152",
+    "file": "data/test_samples/barcode_missing/INV-0152.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0152",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 20872.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0153",
+    "file": "data/test_samples/barcode_missing/INV-0153.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0153",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 20999.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0154",
+    "file": "data/test_samples/barcode_missing/INV-0154.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0154",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 21127.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0155",
+    "file": "data/test_samples/barcode_missing/INV-0155.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0155",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 21254.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0156",
+    "file": "data/test_samples/barcode_missing/INV-0156.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0156",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 21382.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0157",
+    "file": "data/test_samples/barcode_missing/INV-0157.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0157",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 21509.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0158",
+    "file": "data/test_samples/barcode_missing/INV-0158.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0158",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 21637.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0159",
+    "file": "data/test_samples/barcode_missing/INV-0159.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0159",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 21764.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0160",
+    "file": "data/test_samples/barcode_missing/INV-0160.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0160",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 21892.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0161",
+    "file": "data/test_samples/barcode_missing/INV-0161.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0161",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 22019.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0162",
+    "file": "data/test_samples/barcode_missing/INV-0162.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0162",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 22146.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0163",
+    "file": "data/test_samples/barcode_missing/INV-0163.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0163",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 22274.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0164",
+    "file": "data/test_samples/barcode_missing/INV-0164.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0164",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 22401.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0165",
+    "file": "data/test_samples/barcode_missing/INV-0165.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0165",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 22529.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0166",
+    "file": "data/test_samples/barcode_missing/INV-0166.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0166",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 22656.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0167",
+    "file": "data/test_samples/barcode_missing/INV-0167.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0167",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 22784.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0168",
+    "file": "data/test_samples/barcode_missing/INV-0168.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0168",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 22911.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0169",
+    "file": "data/test_samples/barcode_missing/INV-0169.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0169",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 23039.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0170",
+    "file": "data/test_samples/barcode_missing/INV-0170.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0170",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 23166.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0171",
+    "file": "data/test_samples/barcode_missing/INV-0171.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0171",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 23293.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0172",
+    "file": "data/test_samples/barcode_missing/INV-0172.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0172",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 23421.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0173",
+    "file": "data/test_samples/barcode_missing/INV-0173.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0173",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 23548.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0174",
+    "file": "data/test_samples/barcode_missing/INV-0174.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0174",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 23676.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0175",
+    "file": "data/test_samples/barcode_missing/INV-0175.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0175",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 23803.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0176",
+    "file": "data/test_samples/stamp_missing/INV-0176.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0176",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 23931.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0177",
+    "file": "data/test_samples/stamp_missing/INV-0177.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0177",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 24058.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0178",
+    "file": "data/test_samples/stamp_missing/INV-0178.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0178",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 24186.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0179",
+    "file": "data/test_samples/stamp_missing/INV-0179.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0179",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-29",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 24313.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0180",
+    "file": "data/test_samples/stamp_missing/INV-0180.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0180",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-06-30",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 24441.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0181",
+    "file": "data/test_samples/stamp_missing/INV-0181.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0181",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 24568.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0182",
+    "file": "data/test_samples/stamp_missing/INV-0182.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0182",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 24695.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0183",
+    "file": "data/test_samples/stamp_missing/INV-0183.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0183",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 24823.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0184",
+    "file": "data/test_samples/stamp_missing/INV-0184.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0184",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 24950.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0185",
+    "file": "data/test_samples/stamp_missing/INV-0185.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0185",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 25078.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0186",
+    "file": "data/test_samples/stamp_missing/INV-0186.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0186",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 25205.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0187",
+    "file": "data/test_samples/stamp_missing/INV-0187.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0187",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 25333.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0188",
+    "file": "data/test_samples/stamp_missing/INV-0188.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0188",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 25460.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0189",
+    "file": "data/test_samples/stamp_missing/INV-0189.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0189",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 25588.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0190",
+    "file": "data/test_samples/stamp_missing/INV-0190.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0190",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 25715.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0191",
+    "file": "data/test_samples/stamp_missing/INV-0191.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0191",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 25842.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0192",
+    "file": "data/test_samples/stamp_missing/INV-0192.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0192",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 25970.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0193",
+    "file": "data/test_samples/stamp_missing/INV-0193.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0193",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 26097.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0194",
+    "file": "data/test_samples/stamp_missing/INV-0194.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0194",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 26225.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0195",
+    "file": "data/test_samples/stamp_missing/INV-0195.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0195",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 26352.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0196",
+    "file": "data/test_samples/stamp_missing/INV-0196.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0196",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 26480.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0197",
+    "file": "data/test_samples/stamp_missing/INV-0197.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0197",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 26607.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0198",
+    "file": "data/test_samples/stamp_missing/INV-0198.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0198",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 26735.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0199",
+    "file": "data/test_samples/stamp_missing/INV-0199.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0199",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 26862.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0200",
+    "file": "data/test_samples/stamp_missing/INV-0200.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0200",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 26990.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0201",
+    "file": "data/test_samples/stamp_missing/INV-0201.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0201",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 27117.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0202",
+    "file": "data/test_samples/stamp_missing/INV-0202.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0202",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 27244.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0203",
+    "file": "data/test_samples/stamp_missing/INV-0203.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0203",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 27372.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0204",
+    "file": "data/test_samples/stamp_missing/INV-0204.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0204",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 27499.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0205",
+    "file": "data/test_samples/stamp_missing/INV-0205.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0205",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 27627.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0206",
+    "file": "data/test_samples/signature_missing/INV-0206.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0206",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 27754.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0207",
+    "file": "data/test_samples/signature_missing/INV-0207.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0207",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 27882.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0208",
+    "file": "data/test_samples/signature_missing/INV-0208.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0208",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 28009.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0209",
+    "file": "data/test_samples/signature_missing/INV-0209.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0209",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-29",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 28137.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0210",
+    "file": "data/test_samples/signature_missing/INV-0210.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0210",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-30",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 28264.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0211",
+    "file": "data/test_samples/signature_missing/INV-0211.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0211",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-07-31",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 28391.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0212",
+    "file": "data/test_samples/signature_missing/INV-0212.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0212",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 28519.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0213",
+    "file": "data/test_samples/signature_missing/INV-0213.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0213",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 28646.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0214",
+    "file": "data/test_samples/signature_missing/INV-0214.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0214",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 28774.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0215",
+    "file": "data/test_samples/signature_missing/INV-0215.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0215",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 28901.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0216",
+    "file": "data/test_samples/signature_missing/INV-0216.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0216",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 29029.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0217",
+    "file": "data/test_samples/signature_missing/INV-0217.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0217",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 29156.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0218",
+    "file": "data/test_samples/signature_missing/INV-0218.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0218",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 29284.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0219",
+    "file": "data/test_samples/signature_missing/INV-0219.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0219",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 29411.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0220",
+    "file": "data/test_samples/signature_missing/INV-0220.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0220",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 29539.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0221",
+    "file": "data/test_samples/signature_missing/INV-0221.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0221",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 29666.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0222",
+    "file": "data/test_samples/signature_missing/INV-0222.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0222",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 29793.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0223",
+    "file": "data/test_samples/signature_missing/INV-0223.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0223",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 29921.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0224",
+    "file": "data/test_samples/signature_missing/INV-0224.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0224",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 30048.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0225",
+    "file": "data/test_samples/signature_missing/INV-0225.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0225",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 30176.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0226",
+    "file": "data/test_samples/signature_missing/INV-0226.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0226",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 30303.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0227",
+    "file": "data/test_samples/signature_missing/INV-0227.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0227",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 30431.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0228",
+    "file": "data/test_samples/signature_missing/INV-0228.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0228",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 30558.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0229",
+    "file": "data/test_samples/signature_missing/INV-0229.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0229",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 30686.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0230",
+    "file": "data/test_samples/signature_missing/INV-0230.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0230",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 30813.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0231",
+    "file": "data/test_samples/signature_missing/INV-0231.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0231",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 30940.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0232",
+    "file": "data/test_samples/signature_missing/INV-0232.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0232",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 31068.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0233",
+    "file": "data/test_samples/signature_missing/INV-0233.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0233",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 31195.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0234",
+    "file": "data/test_samples/signature_missing/INV-0234.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0234",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 31323.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0235",
+    "file": "data/test_samples/signature_missing/INV-0235.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0235",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 31450.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0236",
+    "file": "data/test_samples/metadata_anomalies/INV-0236.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0236",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 31578.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0237",
+    "file": "data/test_samples/metadata_anomalies/INV-0237.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0237",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 31705.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0238",
+    "file": "data/test_samples/metadata_anomalies/INV-0238.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0238",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 31833.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0239",
+    "file": "data/test_samples/metadata_anomalies/INV-0239.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0239",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 31960.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0240",
+    "file": "data/test_samples/metadata_anomalies/INV-0240.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0240",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-29",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 32088.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0241",
+    "file": "data/test_samples/metadata_anomalies/INV-0241.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0241",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-30",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 32215.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0242",
+    "file": "data/test_samples/metadata_anomalies/INV-0242.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0242",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-08-31",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 32342.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0243",
+    "file": "data/test_samples/metadata_anomalies/INV-0243.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0243",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 32470.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0244",
+    "file": "data/test_samples/metadata_anomalies/INV-0244.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0244",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-02",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 32597.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0245",
+    "file": "data/test_samples/metadata_anomalies/INV-0245.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0245",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 32725.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0246",
+    "file": "data/test_samples/metadata_anomalies/INV-0246.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0246",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 32852.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0247",
+    "file": "data/test_samples/metadata_anomalies/INV-0247.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0247",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-05",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 32980.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0248",
+    "file": "data/test_samples/metadata_anomalies/INV-0248.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0248",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 33107.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0249",
+    "file": "data/test_samples/metadata_anomalies/INV-0249.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0249",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 33235.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0250",
+    "file": "data/test_samples/metadata_anomalies/INV-0250.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0250",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-08",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 33362.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0251",
+    "file": "data/test_samples/metadata_anomalies/INV-0251.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0251",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 33489.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0252",
+    "file": "data/test_samples/metadata_anomalies/INV-0252.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0252",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 33617.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0253",
+    "file": "data/test_samples/metadata_anomalies/INV-0253.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0253",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-11",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 33744.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0254",
+    "file": "data/test_samples/metadata_anomalies/INV-0254.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0254",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 33872.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0255",
+    "file": "data/test_samples/metadata_anomalies/INV-0255.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0255",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 33999.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0256",
+    "file": "data/test_samples/metadata_anomalies/INV-0256.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0256",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 34127.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0257",
+    "file": "data/test_samples/metadata_anomalies/INV-0257.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0257",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 34254.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0258",
+    "file": "data/test_samples/metadata_anomalies/INV-0258.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0258",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 34382.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0259",
+    "file": "data/test_samples/metadata_anomalies/INV-0259.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0259",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 34509.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0260",
+    "file": "data/test_samples/metadata_anomalies/INV-0260.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0260",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 34637.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0261",
+    "file": "data/test_samples/field_inconsistencies/INV-0261.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0261",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 35514.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0262",
+    "file": "data/test_samples/field_inconsistencies/INV-0262.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0262",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-15-45",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 34891.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0263",
+    "file": "data/test_samples/field_inconsistencies/INV-0263.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "DIFFERENT-INV-0263",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 35019.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0264",
+    "file": "data/test_samples/field_inconsistencies/INV-0264.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0264",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 35896.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0265",
+    "file": "data/test_samples/field_inconsistencies/INV-0265.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0265",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-15-45",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 35274.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0266",
+    "file": "data/test_samples/field_inconsistencies/INV-0266.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "DIFFERENT-INV-0266",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 35401.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0267",
+    "file": "data/test_samples/field_inconsistencies/INV-0267.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0267",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 36279.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0268",
+    "file": "data/test_samples/field_inconsistencies/INV-0268.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0268",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-15-45",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 35656.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0269",
+    "file": "data/test_samples/field_inconsistencies/INV-0269.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "DIFFERENT-INV-0269",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 35784.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0270",
+    "file": "data/test_samples/field_inconsistencies/INV-0270.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0270",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 36661.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0271",
+    "file": "data/test_samples/field_inconsistencies/INV-0271.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0271",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-15-45",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 36038.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0272",
+    "file": "data/test_samples/field_inconsistencies/INV-0272.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "DIFFERENT-INV-0272",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-09-30",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 36166.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0273",
+    "file": "data/test_samples/field_inconsistencies/INV-0273.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0273",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-01",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 37043.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0274",
+    "file": "data/test_samples/field_inconsistencies/INV-0274.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0274",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-15-45",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 36421.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0275",
+    "file": "data/test_samples/field_inconsistencies/INV-0275.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "DIFFERENT-INV-0275",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-03",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 36548.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0276",
+    "file": "data/test_samples/field_inconsistencies/INV-0276.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0276",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-04",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 37426.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0277",
+    "file": "data/test_samples/field_inconsistencies/INV-0277.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0277",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-15-45",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 36803.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0278",
+    "file": "data/test_samples/field_inconsistencies/INV-0278.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "DIFFERENT-INV-0278",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-06",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 36931.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0279",
+    "file": "data/test_samples/field_inconsistencies/INV-0279.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0279",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-07",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 37808.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0280",
+    "file": "data/test_samples/field_inconsistencies/INV-0280.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0280",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-15-45",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 37186.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0281",
+    "file": "data/test_samples/field_inconsistencies/INV-0281.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "DIFFERENT-INV-0281",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-09",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 37313.45,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0282",
+    "file": "data/test_samples/field_inconsistencies/INV-0282.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0282",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-10",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38190.9,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0283",
+    "file": "data/test_samples/field_inconsistencies/INV-0283.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0283",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-15-45",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 37568.35,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0284",
+    "file": "data/test_samples/field_inconsistencies/INV-0284.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "DIFFERENT-INV-0284",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-12",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 37695.8,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0285",
+    "file": "data/test_samples/field_inconsistencies/INV-0285.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0285",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-13",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38573.25,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0286",
+    "file": "data/test_samples/multiple_issues/INV-0286.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0286",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-14",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 37950.7,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0287",
+    "file": "data/test_samples/multiple_issues/INV-0287.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0287",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-15",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38078.15,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0288",
+    "file": "data/test_samples/multiple_issues/INV-0288.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0288",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-16",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38205.6,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0289",
+    "file": "data/test_samples/multiple_issues/INV-0289.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0289",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-17",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38333.05,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0290",
+    "file": "data/test_samples/multiple_issues/INV-0290.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0290",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-18",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38460.5,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0291",
+    "file": "data/test_samples/multiple_issues/INV-0291.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0291",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-19",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38587.95,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0292",
+    "file": "data/test_samples/multiple_issues/INV-0292.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0292",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-20",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38715.4,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0293",
+    "file": "data/test_samples/multiple_issues/INV-0293.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0293",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-21",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38842.85,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0294",
+    "file": "data/test_samples/multiple_issues/INV-0294.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0294",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-22",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 38970.3,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0295",
+    "file": "data/test_samples/multiple_issues/INV-0295.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0295",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-23",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 39097.75,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0296",
+    "file": "data/test_samples/multiple_issues/INV-0296.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0296",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-24",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 39225.2,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0297",
+    "file": "data/test_samples/multiple_issues/INV-0297.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0297",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-25",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 39352.65,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0298",
+    "file": "data/test_samples/multiple_issues/INV-0298.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0298",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-26",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 39480.1,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0299",
+    "file": "data/test_samples/multiple_issues/INV-0299.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0299",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-27",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 39607.55,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  },
+  {
+    "document_id": "INV-0300",
+    "file": "data/test_samples/multiple_issues/INV-0300.pdf",
+    "document_type": "invoice",
+    "extracted_fields": {
+      "document_id": {
+        "value": "INV-0300",
+        "confidence": 0.96
+      },
+      "date": {
+        "value": "2026-10-28",
+        "confidence": 0.94
+      },
+      "amount": {
+        "value": 39735.0,
+        "confidence": 0.97
+      },
+      "currency": {
+        "value": "INR",
+        "confidence": 0.99
+      }
+    },
+    "extraction_source": "synthetic_mock_ocr"
+  }
+]
