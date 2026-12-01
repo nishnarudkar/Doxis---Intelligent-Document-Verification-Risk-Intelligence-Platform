@@ -44,7 +44,6 @@ Doxis mapping:
 
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 from typing import Iterator
@@ -53,7 +52,6 @@ from public_datasets.adapters.base_adapter import BaseAdapter, DatasetNotFoundEr
 from public_datasets.normalization.normalize_annotations import normalize_amount, normalize_text
 from public_datasets.normalization.schema import (
     DatasetSplit,
-    NormalizedBoundingBox,
     NormalizedSample,
     TextBlock,
 )
@@ -71,11 +69,12 @@ _FIELD_MAP = {
     "total.total_price": "total_amount",
     "total.subtotal_price": "subtotal_amount",
     "total.tax_price": "tax_amount",
+    "sub_total.subtotal_price": "subtotal_amount",
+    "sub_total.tax_price": "tax_amount",
     "total.tip": "tip_amount",
-    "menu.nm": "menu_item_name",
-    "menu.price": "menu_item_price",
-    "menu.cnt": "menu_item_count",
 }
+# menu.* categories repeat once per line item, so they have no single value. They
+# stay available as labelled text_blocks and raw_annotations but are not scored.
 
 
 class CORDAdapter(BaseAdapter):
@@ -84,7 +83,7 @@ class CORDAdapter(BaseAdapter):
     DATASET_NAME = "cord"
 
     def _splits(self) -> list[tuple[str, DatasetSplit, Path]]:
-        wanted_splits = {self.split} if self.split in _SPLIT_MAP else set(_SPLIT_MAP.keys())
+        wanted_splits = {"dev" if self.split == "validation" else self.split} if self.split else set(_SPLIT_MAP)
         result = []
         for name, enum in _SPLIT_MAP.items():
             if name not in wanted_splits:
@@ -99,50 +98,32 @@ class CORDAdapter(BaseAdapter):
             )
         return result
 
-    @staticmethod
-    def _quad_to_bbox(quad: dict) -> NormalizedBoundingBox | None:
-        try:
-            xs = [float(quad[k]) for k in ("x1", "x2", "x3", "x4")]
-            ys = [float(quad[k]) for k in ("y1", "y2", "y3", "y4")]
-            return NormalizedBoundingBox(x1=min(xs), y1=min(ys), x2=max(xs), y2=max(ys))
-        except (KeyError, TypeError, ValueError):
-            return None
+    @classmethod
+    def _quad_to_bbox(cls, quad: dict):
+        return cls._bbox([quad.get(k) for k in ("x1", "y1", "x2", "y2", "x3", "y3", "x4", "y4")])
 
-    def _parse_annotation(self, json_path: Path) -> tuple[list[TextBlock], dict]:
-        with json_path.open(encoding="utf-8") as fh:
-            data = json.load(fh)
-
+    def _parse_annotation(self, data: dict) -> tuple[list[TextBlock], dict[str, str]]:
         text_blocks: list[TextBlock] = []
-        field_accumulator: dict[str, list[str]] = {}
-
-        for line in data.get("valid_line", []):
+        values: dict[str, list[str]] = {}
+        for line in data.get("valid_line") or []:
             category = line.get("category", "")
-            for word in line.get("words", []):
+            parts = []
+            for word in line.get("words") or []:
                 text = normalize_text(word.get("text", ""))
                 if not text:
                     continue
-                quad = word.get("quad", {})
-                bbox = self._quad_to_bbox(quad)
-                try:
-                    conf = float(word.get("confidence", -1))
-                    conf = max(0.0, min(1.0, conf)) if conf >= 0 else None
-                except (TypeError, ValueError):
-                    conf = None
-                text_blocks.append(TextBlock(text=text, bbox=bbox, label=category, confidence=conf))
-                doxis_field = _FIELD_MAP.get(category)
-                if doxis_field:
-                    field_accumulator.setdefault(doxis_field, []).append(text)
-
-        # Collapse multi-word field values
-        normalized_fields: dict[str, str | None] = {}
-        for field, parts in field_accumulator.items():
-            joined = " ".join(parts)
-            if "amount" in field or "price" in field:
-                normalized_fields[field] = normalize_amount(joined)
-            else:
-                normalized_fields[field] = joined
-
-        return text_blocks, normalized_fields
+                text_blocks.append(TextBlock(text=text, bbox=self._quad_to_bbox(word.get("quad") or {}),
+                                             label=category))
+                # is_key marks the printed label ("TOTAL"), which is not part of the value.
+                if not word.get("is_key"):
+                    parts.append(text)
+            if category in _FIELD_MAP and parts:
+                values.setdefault(_FIELD_MAP[category], []).append(" ".join(parts))
+        fields = {}
+        for name, found in values.items():
+            if len(found) == 1:  # several values for one field: no unique ground truth
+                fields[name] = normalize_amount(found[0], grouping_only=True) or found[0]
+        return text_blocks, fields
 
     def _iter_raw(self) -> Iterator[NormalizedSample]:
         for split_name, split_enum, split_dir in self._splits():
@@ -154,19 +135,14 @@ class CORDAdapter(BaseAdapter):
 
             for json_path in sorted(json_dir.glob("*.json")):
                 stem = json_path.stem
-                img_path = img_dir / f"{stem}.png"
-
-                try:
-                    with json_path.open(encoding="utf-8") as fh:
-                        raw_data = json.load(fh)
-                    text_blocks, normalized_fields = self._parse_annotation(json_path)
-                except (json.JSONDecodeError, OSError) as exc:
-                    logger.warning("[cord] Cannot parse %s: %s", json_path, exc)
+                raw_data = self._read_json(json_path)
+                if raw_data is None:
                     continue
+                text_blocks, normalized_fields = self._parse_annotation(raw_data)
 
                 ocr_gt = " ".join(b.text for b in text_blocks) or None
                 bboxes = [b.bbox for b in text_blocks if b.bbox is not None]
-                rel_img = str(img_path.relative_to(self.dataset_root)) if img_path.exists() else None
+                rel_img = self._find_image(img_dir, stem)
 
                 yield NormalizedSample(
                     sample_id=f"cord_{split_name}_{stem}",
@@ -180,5 +156,6 @@ class CORDAdapter(BaseAdapter):
                     normalized_fields=normalized_fields,
                     raw_annotations=raw_data,
                     classification_label="receipt",
-                    metadata={"json_path": str(json_path)},
+                    metadata={"json_path": json_path.relative_to(self.dataset_root).as_posix(),
+                              "bbox_level": "word", "grouping_only_amounts": True},
                 )

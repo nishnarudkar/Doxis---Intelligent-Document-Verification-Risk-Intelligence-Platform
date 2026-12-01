@@ -2,8 +2,9 @@
 
 EPHOIE — Exam Paper Head OCR and Information Extraction
 Source  : https://github.com/HCIILAB/EPHOIE
-Licence : Academic research use only.
-Access  : Manual download from the GitHub repository or affiliated data portal.
+Licence : Non-commercial research only.
+Access  : Application required (signed, institution-stamped form; the archive is
+          password protected). Doxis never downloads it.
 
 IMPORTANT LIMITATION:
 EPHOIE contains Chinese examination paper header regions. It is NOT
@@ -17,24 +18,16 @@ equivalent to academic marksheets (grade records). Key differences:
 Use EPHOIE only for OCR and header-field extraction benchmarks.
 Do not conflate EPHOIE performance with marksheet verification performance.
 
-Dataset layout::
+The upstream label schema is not publicly documented and was NOT verified against
+real files. The adapter reads the interchange layout below; convert an approved copy
+to it. Unknown (e.g. numeric) labels are kept on the text block and never guessed.
 
-    ephoie/
-        images/   <sample_id>.jpg  (or .png)
-        labels/   <sample_id>.json
-
-Each label JSON::
-
-    {
-        "text_boxes": [
-            {"text": "...", "box": [x1, y1, x2, y2], "label": "name|id|school|..."}
-        ]
-    }
+    ephoie/images/<id>.jpg
+    ephoie/labels/<id>.json   {"text_boxes": [{"text", "box": [4 or 8 numbers], "label"}]}
 """
 
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 from typing import Iterator
@@ -43,7 +36,6 @@ from public_datasets.adapters.base_adapter import BaseAdapter, DatasetNotFoundEr
 from public_datasets.normalization.normalize_annotations import normalize_date, normalize_text
 from public_datasets.normalization.schema import (
     DatasetSplit,
-    NormalizedBoundingBox,
     NormalizedSample,
     TextBlock,
 )
@@ -94,19 +86,8 @@ class EPHOIEAdapter(BaseAdapter):
         for lbl_path in sorted(lbl_dir.glob("*.json")):
             stem = lbl_path.stem
 
-            # Locate image (various extensions)
-            img_path = None
-            for ext in (".jpg", ".jpeg", ".png", ".tif"):
-                candidate = img_dir / f"{stem}{ext}"
-                if candidate.exists():
-                    img_path = candidate
-                    break
-
-            try:
-                with lbl_path.open(encoding="utf-8") as fh:
-                    data = json.load(fh)
-            except (json.JSONDecodeError, OSError) as exc:
-                logger.warning("[ephoie] Cannot parse %s: %s", lbl_path, exc)
+            data = self._read_json(lbl_path)
+            if data is None:
                 continue
 
             text_boxes = data.get("text_boxes", [])
@@ -123,40 +104,34 @@ class EPHOIEAdapter(BaseAdapter):
                 text = normalize_text(box.get("text", ""))
                 if not text:
                     continue
-                raw_box = box.get("box", [])
-                bbox: NormalizedBoundingBox | None = None
-                if len(raw_box) == 4:
-                    try:
-                        x1, y1, x2, y2 = (float(v) for v in raw_box)
-                        bbox = NormalizedBoundingBox(x1=x1, y1=y1, x2=x2, y2=y2)
-                    except (ValueError, TypeError):
-                        pass
+                bbox = self._bbox(box.get("box") or [])
                 raw_label = str(box.get("label", "")).lower().replace(" ", "").replace("_", "")
                 text_blocks.append(TextBlock(text=text, bbox=bbox, label=raw_label))
                 doxis_key = _EPHOIE_TO_DOXIS.get(raw_label)
                 if doxis_key:
                     if "date" in doxis_key:
-                        normalized_fields[doxis_key] = normalize_date(text)
+                        normalized_fields[doxis_key] = normalize_date(text) or text
                     else:
                         normalized_fields[doxis_key] = text
 
             ocr_gt = " ".join(b.text for b in text_blocks) or None
             bboxes = [b.bbox for b in text_blocks if b.bbox is not None]
-            rel_img = str(img_path.relative_to(self.dataset_root)) if img_path else None
+            rel_img = self._find_image(img_dir, stem)
 
             yield NormalizedSample(
                 sample_id=f"ephoie_{stem}",
                 dataset_name=self.DATASET_NAME,
                 source_image_path=rel_img,
-                document_type="academic_marksheet",
+                document_type="other",  # exam header, NOT a marksheet
                 split=DatasetSplit.UNKNOWN,
                 ocr_ground_truth=ocr_gt,
                 text_blocks=text_blocks,
                 bounding_boxes=bboxes,
                 normalized_fields=normalized_fields,
                 raw_annotations=data,
-                classification_label="exam_paper_header",
+                classification_label=None,  # no Doxis class corresponds to it
                 metadata={
+                    "bbox_level": "line", "language": "zh",
                     "note": (
                         "EPHOIE contains Chinese exam paper headers. "
                         "This is NOT equivalent to a full academic marksheet."

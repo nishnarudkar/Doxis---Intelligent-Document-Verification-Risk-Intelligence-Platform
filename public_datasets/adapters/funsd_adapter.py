@@ -2,7 +2,8 @@
 
 FUNSD (Form Understanding in Noisy Scanned Documents)
 Source  : https://guillaumejaume.github.io/FUNSD/
-Licence : Creative Commons Attribution 4.0 International (CC BY 4.0)
+Licence : Non-commercial, research and educational use only (see
+          https://guillaumejaume.github.io/FUNSD/work/). Not CC BY.
 Access  : Free download from the official page; no credentials required.
 
 Dataset layout after extraction::
@@ -40,15 +41,14 @@ Doxis mapping:
 
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 from typing import Iterator
 
 from public_datasets.adapters.base_adapter import BaseAdapter, DatasetNotFoundError
+from public_datasets.normalization.normalize_annotations import field_key
 from public_datasets.normalization.schema import (
     DatasetSplit,
-    NormalizedBoundingBox,
     NormalizedSample,
     TextBlock,
 )
@@ -68,10 +68,10 @@ class FUNSDAdapter(BaseAdapter):
 
     def _split_dirs(self) -> list[tuple[str, Path]]:
         base = self._require_path("dataset")
-        wanted = [self.split] if self.split and self.split in _SPLIT_DIRS else list(_SPLIT_DIRS.keys())
+        wanted = [self.split] if self.split else list(_SPLIT_DIRS.keys())
         dirs = []
         for split_name in wanted:
-            split_dir = base / _SPLIT_DIRS[split_name]
+            split_dir = base / _SPLIT_DIRS.get(split_name, f"{split_name}_data")
             if split_dir.exists():
                 dirs.append((split_name, split_dir))
             else:
@@ -84,41 +84,39 @@ class FUNSDAdapter(BaseAdapter):
         return dirs
 
     @staticmethod
-    def _parse_annotation(ann_path: Path) -> dict:
-        with ann_path.open(encoding="utf-8") as fh:
-            return json.load(fh)
+    def _extract_kv_pairs(entities: list[dict]) -> tuple[dict[str, str], list[str]]:
+        """Follow question->answer links.
 
-    @staticmethod
-    def _make_bbox(box: list) -> NormalizedBoundingBox | None:
-        try:
-            x1, y1, x2, y2 = float(box[0]), float(box[1]), float(box[2]), float(box[3])
-            return NormalizedBoundingBox(x1=x1, y1=y1, x2=x2, y2=y2)
-        except (TypeError, ValueError, IndexError):
-            return None
-
-    def _extract_kv_pairs(self, entities: list[dict]) -> dict[str, str]:
-        """Follow FUNSD linking edges to build question→answer pairs."""
-        by_id = {e["id"]: e for e in entities if isinstance(e, dict) and "id" in e}
+        Returns (pairs, ambiguous). A question text that repeats on one form
+        (e.g. "Date") has no unique answer, so it is listed as ambiguous and not
+        scored; its annotations remain in raw_annotations.
+        """
+        by_id = {e["id"]: e for e in entities if "id" in e}
         pairs: dict[str, str] = {}
+        seen: set[str] = set()
+        ambiguous: set[str] = set()
         for entity in entities:
-            if entity.get("label") != "question":
-                continue
-            q_text = entity.get("text", "").strip()
-            if not q_text:
+            question = str(entity.get("text", "")).strip()
+            if entity.get("label") != "question" or not field_key(question):
                 continue
             answers = []
             for link in entity.get("linking", []):
-                # link is [src_id, dst_id]; dst should be an "answer" entity
-                try:
-                    dst_id = link[1]
-                    dst = by_id.get(dst_id)
-                    if dst and dst.get("label") == "answer":
-                        answers.append(dst.get("text", "").strip())
-                except (IndexError, TypeError):
+                # Links are [question_id, answer_id], repeated on both entities.
+                if not isinstance(link, list) or len(link) != 2 or link[0] != entity.get("id"):
                     continue
-            if answers:
-                pairs[q_text] = " ".join(answers)
-        return pairs
+                target = by_id.get(link[1])
+                if target and target.get("label") == "answer" and str(target.get("text", "")).strip():
+                    answers.append(target)
+            key = field_key(question)
+            if key in seen:
+                ambiguous.add(key)
+            seen.add(key)
+            if not answers:
+                continue  # unanswered question: no value is annotated
+            answers.sort(key=lambda a: (a.get("box") or [0, 0])[1::-1])
+            pairs[question] = " ".join(a["text"].strip() for a in answers)
+        kept = {q: v for q, v in pairs.items() if field_key(q) not in ambiguous}
+        return kept, sorted(ambiguous)
 
     def _iter_raw(self) -> Iterator[NormalizedSample]:
         for split_name, split_dir in self._split_dirs():
@@ -132,24 +130,21 @@ class FUNSDAdapter(BaseAdapter):
 
             for ann_path in sorted(ann_dir.glob("*.json")):
                 sample_id = ann_path.stem
-                try:
-                    data = self._parse_annotation(ann_path)
-                except (json.JSONDecodeError, OSError) as exc:
-                    logger.warning("[funsd] Cannot parse %s: %s", ann_path, exc)
+                data = self._read_json(ann_path)
+                if data is None:
                     continue
-
-                entities: list[dict] = data.get("form", [])
-                if not isinstance(entities, list):
-                    logger.warning("[funsd] Unexpected annotation structure in %s", ann_path)
+                entities = data.get("form")
+                if not isinstance(entities, list) or not all(isinstance(e, dict) for e in entities):
+                    self._skip("unexpected_annotation_structure", ann_path)
                     continue
 
                 # Build text blocks
                 text_blocks: list[TextBlock] = []
                 for entity in entities:
-                    text = entity.get("text", "").strip()
+                    text = str(entity.get("text", "")).strip()
                     if not text:
                         continue
-                    bbox = self._make_bbox(entity.get("box", []))
+                    bbox = self._bbox(entity.get("box", []))
                     text_blocks.append(TextBlock(
                         text=text,
                         bbox=bbox,
@@ -158,11 +153,9 @@ class FUNSDAdapter(BaseAdapter):
 
                 ocr_gt = " ".join(b.text for b in text_blocks)
                 bboxes = [b.bbox for b in text_blocks if b.bbox is not None]
-                kv_pairs = self._extract_kv_pairs(entities)
+                kv_pairs, ambiguous = self._extract_kv_pairs(entities)
 
-                # Relative image path (may not exist if only annotations were downloaded)
-                rel_img = str(img_dir.relative_to(self.dataset_root) / f"{sample_id}.png") \
-                    if img_dir.exists() else None
+                rel_img = self._find_image(img_dir, sample_id)
 
                 yield NormalizedSample(
                     sample_id=f"funsd_{split_name}_{sample_id}",
@@ -176,5 +169,9 @@ class FUNSDAdapter(BaseAdapter):
                     normalized_fields=kv_pairs,
                     raw_annotations=data,
                     classification_label="form",
-                    metadata={"annotation_path": str(ann_path)},
+                    metadata={
+                        "annotation_path": ann_path.relative_to(self.dataset_root).as_posix(),
+                        "bbox_level": "line", "open_vocabulary_fields": True,
+                        "ambiguous_fields": ambiguous,
+                    },
                 )

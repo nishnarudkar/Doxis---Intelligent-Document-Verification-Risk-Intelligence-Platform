@@ -4,47 +4,41 @@ MIDV-500 — Mobile Identity Document Video Dataset
 Source  : https://arxiv.org/abs/1807.05786
           Download: https://arxiv.org/abs/1807.05786 (see paper for access link)
           Alternative mirror: http://l3i-share.univ-lr.fr/MIDV500/midv500.html
-Licence : Free for academic and non-commercial research use.
-          Cite the paper when publishing results using this dataset.
-Access  : Manual download required; see dataset README for instructions.
+Licence : Source document images are public domain or under public copyright
+          licences (per the paper). Check terms before redistribution; cite the paper.
+Access  : Manual download (ftp://smartengines.com/midv-500/).
 
-MIDV-500 is a video-based dataset of 50 identity document types (500 clips).
-This adapter works on the extracted still-frame version.
+WARNING: Do not add real personal identity documents.
 
-WARNING: Do not use real personal identity documents. MIDV-500 uses
-synthesized/template documents for academic purposes.
+Native layout (one directory per document type)::
 
-Expected layout after extraction::
+    midv500/<NN_doc>/images/<CLIP>/<frame>.tif
+    midv500/<NN_doc>/ground_truth/<CLIP>/<frame>.json   {"quad": [[x, y] * 4]}
+    midv500/<NN_doc>/ground_truth/<NN_doc>.json
+        {"field01": {"value": "...", "quad": [...]}, ...}
 
-    midv500/
-        images/
-            <doc_type>/                     # e.g. "alb_id", "aus_passport"
-                <clip_name>/
-                    <frame>.tif
-        ground_truth/
-            <doc_type>/
-                <clip_name>.json            # or per-frame JSON
+Native field names are positional (field01...), so they carry no semantic meaning
+and are NOT mapped to Doxis fields. Their values are exposed as
+``metadata["ocr_value_targets"]`` (does the OCR text contain them?). They are only a
+partial transcription, so CER/WER is not supported. ``document_quad`` preserves the
+annotated corners; Doxis has no perspective-correction output to score against yet.
 
-Ground-truth JSON structure varies; this adapter extracts what is
-available without fabricating absent fields.
-
-Doxis mapping: document_type → identity_document
+A simplified layout images/<doc>/<clip>/<frame> + ground_truth/<doc>/<clip>.json
+with semantic keys (name, surname, birth_date, ...) is read as well.
+The native layout has not been exercised on a downloaded copy of MIDV-500.
 """
 
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 from typing import Iterator
 
-from public_datasets.adapters.base_adapter import BaseAdapter, DatasetNotFoundError
+from public_datasets.adapters.base_adapter import IMAGE_SUFFIXES, BaseAdapter, DatasetNotFoundError
 from public_datasets.normalization.normalize_annotations import normalize_date, normalize_text
 from public_datasets.normalization.schema import (
     DatasetSplit,
-    NormalizedBoundingBox,
     NormalizedSample,
-    TextBlock,
 )
 
 logger = logging.getLogger(__name__)
@@ -78,84 +72,67 @@ class MIDV500Adapter(BaseAdapter):
                 return gt
         return None
 
+    def _semantic_fields(self, gt: dict) -> dict[str, str]:
+        fields = {}
+        for key in self._FIELD_KEYS:
+            if gt.get(key):
+                text = normalize_text(str(gt[key]))
+                fields[key] = (normalize_date(text) or text) if "date" in key else text
+        return fields
+
     @staticmethod
-    def _parse_gt(gt_path: Path) -> tuple[dict, dict[str, str | None]]:
-        """Return (raw_annotations, normalized_fields)."""
-        try:
-            with gt_path.open(encoding="utf-8") as fh:
-                data = json.load(fh)
-        except (json.JSONDecodeError, OSError) as exc:
-            logger.warning("[midv500] Cannot parse GT %s: %s", gt_path, exc)
-            return {}, {}
+    def _frames(clip_dir: Path) -> list[Path]:
+        return sorted(f for f in clip_dir.iterdir() if f.is_file() and f.suffix.lower() in IMAGE_SUFFIXES)
 
-        # MIDV-500 ground truth may be a flat dict or nested; handle both
-        if isinstance(data, dict):
-            flat = data
-        elif isinstance(data, list) and data and isinstance(data[0], dict):
-            flat = data[0]
-        else:
-            return data if isinstance(data, dict) else {}, {}
+    def _sample(self, doc: str, clip: str, frames: list[Path], raw: dict, fields: dict,
+                metadata: dict) -> NormalizedSample:
+        return NormalizedSample(
+            sample_id=f"midv500_{doc}_{clip}",
+            dataset_name=self.DATASET_NAME,
+            # One representative frame per clip; frames of a clip are near-duplicates.
+            source_image_path=frames[0].relative_to(self.dataset_root).as_posix(),
+            document_type="identity_document",
+            split=DatasetSplit.UNKNOWN,  # no official split
+            normalized_fields=fields,
+            raw_annotations=raw,
+            classification_label=doc,
+            metadata={"doc_type": doc, "clip": clip, "frame_count": len(frames), **metadata},
+        )
 
-        normalized: dict[str, str | None] = {}
-        for key in MIDV500Adapter._FIELD_KEYS:
-            val = flat.get(key)
-            if val is None:
-                continue
-            if "date" in key:
-                normalized[key] = normalize_date(str(val))
-            else:
-                normalized[key] = normalize_text(str(val))
-
-        return flat, normalized
+    def _iter_native(self, doc_dirs: list[Path]) -> Iterator[NormalizedSample]:
+        for doc_dir in doc_dirs:
+            gt_dir = doc_dir / "ground_truth"
+            doc_gt_path = gt_dir / f"{doc_dir.name}.json"
+            doc_gt = (self._read_json(doc_gt_path) or {}) if doc_gt_path.exists() else {}
+            values = [normalize_text(str(v["value"])) for k, v in sorted(doc_gt.items())
+                      if k.startswith("field") and isinstance(v, dict) and v.get("value")]
+            for clip_dir in sorted(d for d in (doc_dir / "images").iterdir() if d.is_dir()):
+                frames = self._frames(clip_dir)
+                if not frames:
+                    self._skip("clip_without_frames", clip_dir)
+                    continue
+                frame_gt_path = gt_dir / clip_dir.name / f"{frames[0].stem}.json"
+                frame_gt = (self._read_json(frame_gt_path) or {}) if frame_gt_path.exists() else {}
+                yield self._sample(doc_dir.name, clip_dir.name, frames,
+                                   {"document": doc_gt, "frame": frame_gt}, {},
+                                   {"ocr_value_targets": values, "document_quad": frame_gt.get("quad")})
 
     def _iter_raw(self) -> Iterator[NormalizedSample]:
-        images_dir = self._require_images_dir()
-
-        # Iterate: images/<doc_type>/<clip>/<frame>.*
-        doc_type_dirs = sorted(d for d in images_dir.iterdir() if d.is_dir())
-        if not doc_type_dirs:
-            raise DatasetNotFoundError(
-                f"[midv500] images directory is empty: {images_dir}"
-            )
-
-        for doc_type_dir in doc_type_dirs:
-            doc_type_name = doc_type_dir.name
-            clip_dirs = sorted(d for d in doc_type_dir.iterdir() if d.is_dir())
-
-            for clip_dir in clip_dirs:
-                clip_name = clip_dir.name
-                frame_files = sorted(
-                    f for f in clip_dir.iterdir()
-                    if f.is_file() and f.suffix.lower() in {".tif", ".tiff", ".jpg", ".png"}
-                )
-                if not frame_files:
+        if not self.dataset_root.is_dir():
+            raise DatasetNotFoundError(f"[midv500] Not found: {self.dataset_root}")
+        if self.split:
+            raise DatasetNotFoundError("[midv500] The dataset has no official splits; omit --split.")
+        native = sorted(d for d in self.dataset_root.iterdir()
+                        if (d / "images").is_dir() and (d / "ground_truth").is_dir())
+        if native:
+            yield from self._iter_native(native)
+            return
+        for doc_dir in sorted(d for d in self._require_images_dir().iterdir() if d.is_dir()):
+            for clip_dir in sorted(d for d in doc_dir.iterdir() if d.is_dir()):
+                frames = self._frames(clip_dir)
+                if not frames:
+                    self._skip("clip_without_frames", clip_dir)
                     continue
-
-                gt_path = self._gt_path_for(doc_type_name, clip_name)
-                raw_ann, normalized_fields = {}, {}
-                if gt_path:
-                    raw_ann, normalized_fields = self._parse_gt(gt_path)
-
-                # Use first frame as representative image
-                first_frame = frame_files[0]
-                rel_img = str(first_frame.relative_to(self.dataset_root))
-
-                yield NormalizedSample(
-                    sample_id=f"midv500_{doc_type_name}_{clip_name}",
-                    dataset_name=self.DATASET_NAME,
-                    source_image_path=rel_img,
-                    document_type="identity_document",
-                    split=DatasetSplit.UNKNOWN,   # MIDV-500 has no official train/test split
-                    ocr_ground_truth=None,         # No standalone OCR GT; fields are GT
-                    text_blocks=[],
-                    bounding_boxes=[],
-                    normalized_fields=normalized_fields,
-                    raw_annotations=raw_ann,
-                    classification_label=doc_type_name,
-                    metadata={
-                        "doc_type": doc_type_name,
-                        "clip": clip_name,
-                        "frame_count": len(frame_files),
-                        "note": "MIDV-500 uses academic template documents, not real personal data.",
-                    },
-                )
+                gt_path = self._gt_path_for(doc_dir.name, clip_dir.name)
+                gt = (self._read_json(gt_path) or {}) if gt_path else {}
+                yield self._sample(doc_dir.name, clip_dir.name, frames, gt, self._semantic_fields(gt), {})

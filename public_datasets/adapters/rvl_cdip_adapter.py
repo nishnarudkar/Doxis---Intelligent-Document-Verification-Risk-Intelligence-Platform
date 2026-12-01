@@ -71,7 +71,7 @@ class RVLCDIPAdapter(BaseAdapter):
     DATASET_NAME = "rvl_cdip"
 
     def __init__(self, dataset_root: str | Path, max_samples: int | None = _DEFAULT_MAX_SAMPLES,
-                 split: str | None = None):
+                 split: str | None = None, seed: int | None = None):
         # Enforce a default max_samples to prevent loading the full 400k dataset.
         if max_samples is None:
             logger.warning(
@@ -80,7 +80,7 @@ class RVLCDIPAdapter(BaseAdapter):
                 _DEFAULT_MAX_SAMPLES,
             )
             max_samples = _DEFAULT_MAX_SAMPLES
-        super().__init__(dataset_root, max_samples=max_samples, split=split)
+        super().__init__(dataset_root, max_samples=max_samples, split=split, seed=seed)
 
     def _label_file(self) -> Path:
         """Locate the label text file for the requested split."""
@@ -90,8 +90,10 @@ class RVLCDIPAdapter(BaseAdapter):
                 f"[rvl_cdip] labels/ directory not found under {self.dataset_root}. "
                 "Run: python scripts/download_public_datasets.py --datasets rvl_cdip"
             )
-        wanted = self.split if self.split in _SPLIT_FILES else "test"
+        wanted = self.split or "test"
         label_file = labels_dir / _SPLIT_FILES[wanted]
+        if not label_file.exists() and self.split:
+            raise DatasetNotFoundError(f"[rvl_cdip] Split {self.split!r} not found: {label_file}")
         if not label_file.exists():
             # Fallback: take whichever file exists
             existing = [labels_dir / f for f in _SPLIT_FILES.values() if (labels_dir / f).exists()]
@@ -130,13 +132,17 @@ class RVLCDIPAdapter(BaseAdapter):
             except ValueError:
                 continue
 
-            class_name = _RVL_CLASS_NAMES.get(label_int, f"class_{label_int}")
-            img_path = images_base / rel_path
-            rel_img = str(img_path.relative_to(self.dataset_root)) if img_path.exists() else rel_path
+            class_name = _RVL_CLASS_NAMES.get(label_int)
+            if class_name is None:
+                self._skip("unknown_class_id", label_file, label_int)
+                continue
+            # Label paths are relative to images/; some mirrors include the prefix.
+            found = [p for p in (images_base / rel_path, self.dataset_root / rel_path) if p.is_file()]
+            rel_img = found[0].relative_to(self.dataset_root).as_posix() if found else None
             doxis_type = map_dataset_label_to_document_type(class_name)
 
             yield NormalizedSample(
-                sample_id=f"rvl_cdip_{split_name}_{Path(rel_path).stem}",
+                sample_id=f"rvl_cdip_{split_name}_{Path(rel_path).with_suffix('').as_posix().replace('/', '_')}",
                 dataset_name=self.DATASET_NAME,
                 source_image_path=rel_img,
                 document_type=doxis_type.value if doxis_type else "other",
@@ -145,7 +151,7 @@ class RVLCDIPAdapter(BaseAdapter):
                 text_blocks=[],
                 bounding_boxes=[],
                 normalized_fields={},         # No field-level ground truth
-                raw_annotations={"label_int": label_int, "label_str": class_name},
+                raw_annotations={"path": rel_path, "label_int": label_int, "label_str": class_name},
                 classification_label=class_name,
                 metadata={
                     "rvl_class_id": label_int,
