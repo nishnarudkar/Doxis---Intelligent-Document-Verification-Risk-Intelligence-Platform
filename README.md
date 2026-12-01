@@ -52,3 +52,29 @@ streamlit run app.py
 
 ## Risk scoring interpretation
 The score is a rule-based review-priority indicator for this MVP. Configure required checks for the document being reviewed. Do not describe it as an automated fraud verdict.
+
+
+## Project architecture (foundation)
+
+The repository is being organised into three areas:
+
+- `modules/document_intelligence/`: ingestion, preprocessing, OCR, classification and local-LLM extraction (Developer A).
+- `modules/verification/`: QR/barcode, stamp/signature presence checks, metadata, consistency and risk rules (Developer B).
+- `modules/integration/`: orchestration and report aggregation.
+
+Shared Pydantic v2 contracts live in `schemas/`. See [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md) before implementing module interfaces.
+
+The existing root-level MVP modules and `app.py` are retained during this transition. New work should go into the package directories; do not move or delete the existing files until the replacement pipeline is integrated and tested.
+
+## Development setup
+
+Install Python dependencies:
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Pydantic v2 is used for shared schemas. Run tests with `pytest`.
