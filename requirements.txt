@@ -6,7 +6,7 @@ Pillow>=10.0
 pytesseract>=0.3.10
 
 # Verification and Risk Intelligence
-pydantic>=2.7
+pydantic>=2.7,<3.0
 pandas>=2.2
 
 # Testing
@@ -14,3 +14,11 @@ pytest>=8.0
 
 # QR code generation for testing
 qrcode[pil]>=7.4
+
+
+
+
+
+
+
+

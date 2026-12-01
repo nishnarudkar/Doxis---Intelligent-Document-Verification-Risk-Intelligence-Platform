@@ -1,0 +1,8 @@
+# Optional OCR dependency for the document-intelligence module.
+# Install a PaddlePaddle build compatible with your operating system and
+# CUDA/runtime first (CPU or GPU), following PaddlePaddle's official install guide.
+# Then install PaddleOCR 2.x; this code targets the 2.x API.
+paddleocr>=2.7,<3.0
+
+# Tesseract fallback is already covered by pytesseract in requirements.txt,
+# but the native Tesseract executable must be installed separately.
