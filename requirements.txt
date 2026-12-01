@@ -4,3 +4,13 @@ opencv-python-headless>=4.9
 numpy>=1.26
 Pillow>=10.0
 pytesseract>=0.3.10
+
+# Verification and Risk Intelligence
+pydantic>=2.7
+pandas>=2.2
+
+# Testing
+pytest>=8.0
+
+# QR code generation for testing
+qrcode[pil]>=7.4
