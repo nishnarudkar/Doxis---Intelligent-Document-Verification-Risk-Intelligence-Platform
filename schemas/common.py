@@ -14,6 +14,8 @@ class DocumentType(str, Enum):
     RENTAL_AGREEMENT = "rental_agreement"
     CERTIFICATE = "certificate"
     APPLICATION = "application"
+    ACADEMIC_MARKSHEET = "academic_marksheet"
+    IDENTITY_DOCUMENT = "identity_document"
     OTHER = "other"
 
 
