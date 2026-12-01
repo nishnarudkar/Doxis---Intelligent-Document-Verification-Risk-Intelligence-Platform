@@ -98,10 +98,17 @@ def _extract(page: dict[str, Any], name: str, file_hash: str, use_llm: bool,
     if use_llm and failure:
         raise SampleSkipped("llm_failed", failure)
     return {
-        "extracted_fields": {k: v.value for k, v in result.extracted_fields.items()} if use_llm else None,
+        "extracted_fields": {k: v.value for k, v in result.extracted_fields.items()},
         "classification_label": result.document_type.value,
         "warnings": result.warnings,
     }
+
+
+def _drop_unsupported(out: dict[str, Any], sample: NormalizedSample, use_llm: bool) -> dict[str, Any]:
+    """Label rules know a fixed set of fields, so free-form questions (FUNSD) need the LLM."""
+    if not use_llm and sample.metadata.get("open_vocabulary_fields"):
+        out["extracted_fields"] = None
+    return out
 
 
 class OracleTextPredictor:
@@ -114,7 +121,7 @@ class OracleTextPredictor:
             raise SampleSkipped("no_ground_truth_text")
         out = _extract({"page_number": 1, "text": text, "ocr_engine": "ground_truth"}, sample.sample_id,
                        hashlib.sha256(text.encode()).hexdigest(), self.use_llm, self.model)
-        return {**out, "engine": "ground-truth-text"}
+        return {**_drop_unsupported(out, sample, self.use_llm), "engine": "ground-truth-text"}
 
 
 class DoxisPredictor:
@@ -149,6 +156,7 @@ class DoxisPredictor:
             raise SampleSkipped("ocr_engine_unavailable", "; ".join(ocr.warnings))
         out = _extract({"page_number": 1, "text": ocr.text, "text_blocks": ocr.blocks, "ocr_engine": ocr.engine},
                        path.name, document.source_file_hash, self.use_llm, self.model)
+        out = _drop_unsupported(out, sample, self.use_llm)
         out["warnings"] = [*ocr.warnings, *out["warnings"]]
         return {
             **out,
