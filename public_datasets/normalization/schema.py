@@ -92,13 +92,21 @@ class NormalizedSample(BaseModel):
 
     def available_fields(self) -> set[str]:
         """Return the set of fields that actually have a ground-truth value."""
-        return {k for k, v in self.normalized_fields.items() if v is not None}
+        return {k for k, v in self.normalized_fields.items() if v is not None and str(v).strip()}
+
+    def reference_text(self) -> str:
+        """Full ground-truth transcription, falling back to the text blocks."""
+        return self.ocr_ground_truth or " ".join(b.text for b in self.text_blocks)
+
+    def doxis_label(self) -> str | None:
+        """Ground-truth class in Doxis terms; None when the dataset has no class label."""
+        return (self.document_type or self.classification_label) if self.classification_label else None
 
     def has_ocr_ground_truth(self) -> bool:
-        return bool(self.ocr_ground_truth or self.text_blocks)
+        return bool(self.reference_text())
 
     def has_field_ground_truth(self) -> bool:
-        return bool(self.normalized_fields)
+        return bool(self.available_fields())
 
     def has_classification_ground_truth(self) -> bool:
         return self.classification_label is not None
