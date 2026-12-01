@@ -332,7 +332,7 @@ python scripts/evaluate_synthetic_benchmark.py --root path/to/doxis_benchmark_v1
 python scripts/evaluate_synthetic_benchmark.py --root path/to/doxis_benchmark_v1 --text-source ocr --use-llm
 ```
 
-It scores missing required fields, QR payload mismatches, date and arithmetic inconsistencies, missing visual elements and expired identity documents, plus QR/stamp/signature presence. Reports go to `reports/synthetic/`. The benchmark is only read, and every PDF is checked against its recorded SHA-256. Until `modules/verification` implements the checks, signals come from reference rules in `evaluation/synthetic_benchmark.py`; pass the engine as `verify_fn` later.
+It scores missing required fields, QR payload mismatches, date and arithmetic inconsistencies, missing visual elements and expired identity documents, plus QR/stamp/signature presence. Reports go to `reports/synthetic/`. The benchmark is only read, and every PDF is checked against its recorded SHA-256. Each document runs through `analyze_document` exactly like an upload; nothing from the ground truth reaches the pipeline except the visual elements a document type is expected to carry.
 
 Known fixture issue: INV-002 is labelled as an arithmetic anomaly, but 5,000 + 5,000 + 1,800 tax equals the printed total of 11,800, so a correct check reports a miss against that label.
 
@@ -380,8 +380,8 @@ Actual result of `--datasets funsd --predictor oracle-text` (199 forms, keyword 
 
 | classification_accuracy | 0.0000 | n=199 |
 
-| true \ predicted | certificate | invoice | other |
-| application | 1 | 8 | 190 |
+| true \ predicted | certificate | identity_document | other |
+| application | 2 | 2 | 195 |
 
 Unsupported: ocr_cer, ocr_wer, bbox, field_extraction (predictor does not produce this output)
 ```

@@ -7,6 +7,7 @@
 - Compute a SHA-256 hash of the original uploaded file.
 - Run OCR with PaddleOCR 2.x when available, falling back to Tesseract.
 - Classify common document categories using transparent keyword signals.
+- Extract labelled fields with rules, which need no model.
 - Optionally call a local Ollama text model for structured extraction.
 - Validate evidence quotes against OCR text before returning extracted fields.
 

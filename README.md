@@ -45,14 +45,14 @@ Additionally, an optional public-dataset evaluation pipeline benchmarks the OCR,
 
 ## Supported Document Types
 
-| Type | Keyword signals used for classification |
-|------|-----------------------------------------|
-| Invoice | invoice, bill to, subtotal, tax, amount due, invoice no |
-| Rental Agreement | rental agreement, lease agreement, monthly rent, tenant, landlord, security deposit |
-| Certificate | certificate, certify that, awarded to, hereby certifies |
-| Application Form | application form, applicant, date of birth, application number |
-| Academic Marksheet | *(general fallback with academic keyword signals)* |
-| Identity Document | *(general fallback with identity keyword signals)* |
+| Type | Example keyword signals |
+|------|-------------------------|
+| Invoice | invoice, bill to, subtotal, amount due, grand total |
+| Rental Agreement | rental agreement, lease agreement, monthly rent, tenant, landlord |
+| Certificate | certificate, certify that, awarded to |
+| Application Form | application form, applicant, application number, requested service |
+| Academic Marksheet | marksheet, statement of marks, marks obtained, semester, roll number |
+| Identity Document | identity card, passport, driving licence, date of expiry |
 
 The classifier returns a confidence estimate and flags ambiguous cases for review. Classification confidence is a signal, not a certainty.
 
@@ -180,7 +180,7 @@ pip install -r requirements.txt
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `streamlit` | ≥1.35 | Dashboard UI |
+| `streamlit` | ≥1.50 | Dashboard UI |
 | `pymupdf` | ≥1.24 | PDF rendering |
 | `opencv-python-headless` | ≥4.9 | Image processing and visual detection |
 | `numpy` | ≥1.26 | Array operations |
@@ -243,15 +243,10 @@ pip install datasets
 streamlit run app.py
 ```
 
-The dashboard supports:
-- PDF and image upload (PDF, PNG, JPG, JPEG, TIF, TIFF; maximum 20 MB)
-- Document type display and confidence indicator
-- Per-field extraction results with evidence spans
-- Visual detection summary (QR, barcode, stamp, signature)
-- Forensic metadata panel
-- Verification check results with severity labels
-- Risk score with per-rule attribution
-- JSON report download
+The dashboard shows, for one PDF or image (up to 20 MB and 30 pages): findings split into inconsistencies and warnings
+with their evidence, the review priority and what contributed to it, extracted fields with evidence, text with OCR
+confidence, a page preview, and a form to mark the document for human review. The report can be downloaded as JSON.
+It never states that a document is authentic.
 
 ### Using the pipeline programmatically
 
@@ -287,17 +282,19 @@ print(extraction.raw_text[:500])
 | `ocr.py` | `DocumentOCR` class; PaddleOCR 2.x primary, Tesseract fallback; returns `OCRResult` with text blocks and bounding boxes |
 | `classification.py` | Keyword-signal classifier; returns `DocumentType`, confidence, and warnings |
 | `extraction.py` | Calls Ollama via `local_llm.py`; validates evidence quotes against OCR text; sets `needs_review=True` on unverifiable evidence |
+| `label_extraction.py` | Label/value extraction without a model; copies values and their location from the page |
 | `local_llm.py` | Minimal Ollama client using `urllib` only; raises `LocalLLMError` on connection failure |
 | `pipeline.py` | `run_document_intelligence()` — end-to-end orchestration from bytes to `ExtractionResult` |
 
 ### `modules/verification/`
 
-Implements `VerificationResult` by consuming page images and `ExtractionResult`. Covers:
-- QR and barcode detection and decoding
-- Stamp and signature heuristic visual detection
-- PDF forensic metadata extraction
-- Configurable cross-field consistency checks
-- Explainable risk assessment against `config/risk_rules.py`
+`engine.run_verification()` turns page images and an `ExtractionResult` into a `VerificationResult`: QR/barcode/stamp/
+signature presence, PDF metadata indicators, consistency checks and an explainable review priority.
+
+### `modules/integration/`
+
+`analysis.analyze_document()` runs everything and returns the unified `AnalysisReport`; `reviews.py` stores human review
+marks. See [docs/PIPELINE.md](docs/PIPELINE.md) for data flow, rules, statuses and known limitations.
 
 ### `config/settings.py`
 
@@ -424,6 +421,9 @@ python scripts/evaluate_public_datasets.py --datasets funsd --predictor echo
 
 # Synthetic benchmark (separate from public datasets)
 python scripts/evaluate_synthetic_benchmark.py --root path/to/doxis_benchmark_v1
+
+# Verification team's 300 synthetic invoices (directory that contains data/ground_truth.json)
+python scripts/evaluate_invoice_benchmark.py --root path/to/checkout
 ```
 
 ### Download and evaluate
@@ -456,7 +456,7 @@ Reports are written to `reports/public_datasets/<dataset>/` in JSON, CSV, and Ma
 python -m pytest tests/ -v
 ```
 
-Expected output: **247 tests passing**.
+Expected output: **438 tests passing** (about 30 seconds; no OCR engine, model or network needed).
 
 | Test file | Coverage |
 |-----------|---------|
@@ -465,6 +465,10 @@ Expected output: **247 tests passing**.
 | `tests/test_dataset_adapters.py` | All six dataset adapters using temporary-directory fixtures |
 | `tests/test_normalization.py` | Text, date, amount, label normalisation functions |
 | `tests/test_public_dataset_pipeline.py` | Real layouts, downloader, predictors, runner, reports, scripts |
+| `tests/test_document_pipeline.py` | Ingestion, classification, OCR fallback, rule and LLM extraction, failures |
+| `tests/test_verification.py` | Checks, metadata, risk, engine, unified report, review marks |
+| `tests/test_dashboard.py` | Streamlit dashboard |
+| `tests/test_invoice_benchmark.py` | 300-invoice evaluator |
 | `tests/test_synthetic_benchmark.py` | Synthetic benchmark evaluation |
 | `tests/test_evaluation.py` | CER/WER, extraction F1, classification metrics, IoU, evaluation runner, report writer |
 
@@ -480,7 +484,7 @@ No test requires a live Ollama server, an internet connection, or a downloaded p
 MAX_UPLOAD_MB = 20
 SUPPORTED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 OLLAMA_BASE_URL = "http://localhost:11434"
-OLLAMA_TEXT_MODEL = "qwen2.5:7b"
+OLLAMA_TEXT_MODEL = os.environ.get("DOXIS_OLLAMA_MODEL", "qwen2.5:7b")
 ```
 
 Change `OLLAMA_TEXT_MODEL` to any model you have pulled locally. Larger models improve extraction quality at the cost of latency.
