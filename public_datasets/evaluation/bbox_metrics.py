@@ -58,8 +58,7 @@ def detection_metrics(
 ) -> dict[str, float | int | None]:
     """Compute detection precision and recall at the given IoU threshold.
 
-    Uses greedy matching: each ground-truth box is matched to the
-    highest-IoU predicted box that has not been matched yet.
+    Uses greedy one-to-one matching in order of decreasing IoU.
 
     Returns:
         tp: true positives
@@ -72,27 +71,20 @@ def detection_metrics(
     if not ground_truth_boxes and not predicted_boxes:
         return {"tp": 0, "fp": 0, "fn": 0, "precision": None, "recall": None, "f1": None}
 
+    # Best pairs first, so an early box cannot steal a later box's better match.
+    pairs = sorted(((score, g, p) for g, gt in enumerate(ground_truth_boxes)
+                    for p, pred in enumerate(predicted_boxes)
+                    if (score := iou(gt, pred)) >= iou_threshold and score > 0),
+                   key=lambda item: (-item[0], item[1], item[2]))
+    matched_gt: set[int] = set()
     matched_preds: set[int] = set()
-    tp = 0
-    fn = 0
-
-    for gt_box in ground_truth_boxes:
-        best_iou = iou_threshold - 1e-9  # Must exceed threshold
-        best_pred_idx = -1
-        for pred_idx, pred_box in enumerate(predicted_boxes):
-            if pred_idx in matched_preds:
-                continue
-            score = iou(gt_box, pred_box)
-            if score > best_iou:
-                best_iou = score
-                best_pred_idx = pred_idx
-        if best_pred_idx >= 0:
-            tp += 1
-            matched_preds.add(best_pred_idx)
-        else:
-            fn += 1
-
-    fp = len(predicted_boxes) - len(matched_preds)
+    for _, g, p in pairs:
+        if g not in matched_gt and p not in matched_preds:
+            matched_gt.add(g)
+            matched_preds.add(p)
+    tp = len(matched_gt)
+    fn = len(ground_truth_boxes) - tp
+    fp = len(predicted_boxes) - tp
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
     f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
@@ -107,7 +99,10 @@ def detection_metrics(
 
 @dataclass
 class BBoxMetricsSummary:
-    """Running aggregate bounding-box metrics."""
+    """Running aggregate bounding-box metrics.
+
+    ``mean_iou`` is the mean, over ground-truth boxes, of the best IoU with any prediction.
+    """
 
     iou_threshold: float = 0.5
     iou_values: list[float] = field(default_factory=list)
@@ -152,7 +147,8 @@ class BBoxMetricsSummary:
     def to_dict(self) -> dict:
         p = self.precision
         r = self.recall
-        f1 = round(2 * p * r / (p + r), 4) if p is not None and r is not None and (p + r) > 0 else None
+        denom = 2 * self.tp_total + self.fp_total + self.fn_total
+        f1 = round(2 * self.tp_total / denom, 4) if denom else None
         return {
             "iou_threshold": self.iou_threshold,
             "sample_count": self.sample_count,

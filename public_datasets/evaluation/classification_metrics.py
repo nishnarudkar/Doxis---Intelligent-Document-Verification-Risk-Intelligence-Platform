@@ -28,6 +28,7 @@ class ClassificationMetricsSummary:
     total_samples: int = 0
     evaluated_count: int = 0
     skipped_count: int = 0    # No ground-truth label
+    unsupported_count: int = 0  # Label exists but no classifier ran
 
     def add(self, true_label: str | None, predicted_label: str | None) -> None:
         self.total_samples += 1
@@ -60,17 +61,16 @@ class ClassificationMetricsSummary:
         result = []
         labels = self.all_labels
         for label in labels:
-            tp = self.confusion[label].get(label, 0)
-            fp = sum(
-                self.confusion[other].get(label, 0)
-                for other in labels if other != label
-            )
-            fn = sum(self.confusion[label].get(other, 0) for other in labels if other != label)
+            row = self.confusion.get(label, {})
+            tp = row.get(label, 0)
+            fp = sum(preds.get(label, 0) for other, preds in self.confusion.items() if other != label)
+            fn = sum(row.values()) - tp  # includes __no_prediction__
             precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
             recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
             f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
             result.append({
                 "label": label,
+                "support": tp + fn,
                 "tp": tp, "fp": fp, "fn": fn,
                 "precision": round(precision, 4),
                 "recall": round(recall, 4),
@@ -79,7 +79,8 @@ class ClassificationMetricsSummary:
         return result
 
     def macro_averages(self) -> dict[str, float | None]:
-        per_class = self.per_class_metrics()
+        # Average over classes that occur in the ground truth.
+        per_class = [m for m in self.per_class_metrics() if m["support"]]
         if not per_class:
             return {"precision": None, "recall": None, "f1": None}
         n = len(per_class)
@@ -91,13 +92,14 @@ class ClassificationMetricsSummary:
 
     def confusion_matrix_dict(self) -> dict[str, dict[str, int]]:
         """Return confusion matrix as a plain dict (JSON-serialisable)."""
-        return {k: dict(v) for k, v in self.confusion.items()}
+        return {k: dict(sorted(v.items())) for k, v in sorted(self.confusion.items()) if v}
 
     def to_dict(self) -> dict:
         return {
             "total_samples": self.total_samples,
             "evaluated_count": self.evaluated_count,
             "skipped_count": self.skipped_count,
+            "unsupported_count": self.unsupported_count,
             "accuracy": self.accuracy,
             "macro_averages": self.macro_averages(),
             "per_class": self.per_class_metrics(),
