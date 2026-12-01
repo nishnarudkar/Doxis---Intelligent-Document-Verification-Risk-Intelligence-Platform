@@ -10,7 +10,9 @@ from dataclasses import dataclass
 from typing import Any
 import numpy as np
 
+from modules.document_intelligence.label_extraction import page_segments
 from modules.document_intelligence.preprocessing import preprocess_page
+from schemas.extraction import PageExtraction
 
 
 @dataclass
@@ -30,6 +32,8 @@ class DocumentOCR:
         self._paddle_error: str | None = None
 
     def _get_paddle(self):
+        if self._paddle_error is not None:  # do not retry a failed import on every page
+            return None
         if self._paddle is not None:
             return self._paddle
         try:
@@ -39,6 +43,12 @@ class DocumentOCR:
         except Exception as exc:
             self._paddle_error = str(exc)
             return None
+
+    @staticmethod
+    def _lines(blocks: list[dict[str, Any]], words: bool = False) -> str:
+        """Join blocks in reading order, keeping line breaks (needed to pair labels and values)."""
+        page = PageExtraction(page_number=1, text_blocks=blocks, ocr_engine="tesseract" if words else "paddleocr")
+        return "\n".join(s.text for s in page_segments(page))
 
     @staticmethod
     def _parse_paddle_result(result: Any) -> list[dict[str, Any]]:
@@ -87,14 +97,16 @@ class DocumentOCR:
     def extract(self, original_image: np.ndarray) -> OCRResult:
         processed, _ = preprocess_page(original_image)
         warnings: list[str] = []
+        paddle_ran = False
         if self.prefer_paddle:
             engine = self._get_paddle()
             if engine is not None:
                 try:
                     raw = engine.ocr(original_image, cls=True)
+                    paddle_ran = True
                     blocks = self._parse_paddle_result(raw)
                     if blocks:
-                        return OCRResult(" ".join(b["text"] for b in blocks), blocks, "paddleocr", warnings)
+                        return OCRResult(self._lines(blocks), blocks, "paddleocr", warnings)
                     warnings.append("PaddleOCR returned no text blocks.")
                 except Exception as exc:
                     warnings.append(f"PaddleOCR failed: {exc}")
@@ -103,7 +115,9 @@ class DocumentOCR:
 
         try:
             blocks = self._run_tesseract(processed)
-            return OCRResult(" ".join(b["text"] for b in blocks), blocks, "tesseract", warnings)
+            return OCRResult(self._lines(blocks, words=True), blocks, "tesseract", warnings)
         except Exception as exc:
             warnings.append(f"Tesseract unavailable or failed: {exc}")
+            if paddle_ran:  # a page without text is a result, not an outage
+                return OCRResult("", [], "paddleocr", warnings)
             return OCRResult("", [], "unavailable", warnings)

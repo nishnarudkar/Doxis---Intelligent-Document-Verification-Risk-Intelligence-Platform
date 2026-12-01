@@ -22,8 +22,13 @@ def generate_json(prompt: str, model: str = OLLAMA_TEXT_MODEL, timeout: int = 12
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             result = json.loads(response.read().decode("utf-8"))
-        return json.loads(result.get("response", "{}"))
-    except urllib.error.URLError as exc:
+        parsed = json.loads(result.get("response", "{}"))
+        if not isinstance(parsed, dict):
+            raise TypeError("expected a JSON object")
+        return parsed
+    except urllib.error.HTTPError as exc:
+        raise LocalLLMError(f"Ollama returned HTTP {exc.code}. Is the model '{model}' pulled?") from exc
+    except (urllib.error.URLError, OSError) as exc:  # OSError covers timeouts while reading
         raise LocalLLMError(f"Cannot reach local Ollama at {OLLAMA_BASE_URL}: {exc}") from exc
-    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise LocalLLMError(f"Ollama returned an invalid JSON response: {exc}") from exc
