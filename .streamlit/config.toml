@@ -1,0 +1,6 @@
+[server]
+# Keep in step with MAX_UPLOAD_MB in config/settings.py
+maxUploadSize = 20
+
+[browser]
+gatherUsageStats = false
