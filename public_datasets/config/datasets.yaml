@@ -5,13 +5,15 @@
 #
 # Fields:
 #   name:          Canonical identifier (matches DATASET_NAME in adapters)
-#   enabled:       false = skipped by default; must be explicitly enabled
+#   enabled:       informational; nothing is fetched unless named on the command line
 #   description:   Short human-readable description
 #   source_url:    Original dataset homepage or paper
 #   licence:       Licence string
 #   licence_url:   Link to full licence text
 #   access:        free | credentials_required | manual_download
 #   download_method: hf | manual | url
+#   hf_splits:     Splits fetched by default when download_method=hf
+#   field_aliases: Extractor names accepted for a ground-truth field
 #   hf_repo:       HuggingFace dataset repo ID (when download_method=hf)
 #   default_max_samples: Safeguard; set to null for small datasets
 #   local_dir:     Relative path under datasets/ where data is stored
@@ -28,8 +30,8 @@ datasets:
       with entity labels and linking annotations. Supports OCR, key-value
       extraction, and bounding-box evaluation for application forms.
     source_url: https://guillaumejaume.github.io/FUNSD/
-    licence: CC BY 4.0
-    licence_url: https://creativecommons.org/licenses/by/4.0/
+    licence: Non-commercial, research and educational use only
+    licence_url: https://guillaumejaume.github.io/FUNSD/work/
     access: free
     download_method: url
     download_url: https://guillaumejaume.github.io/FUNSD/dataset.zip
@@ -43,7 +45,7 @@ datasets:
       - field_extraction_f1
       - bbox_iou
     notes: >
-      Contains real scanned forms. Licence permits research use.
+      Contains real scanned forms (a subset of RVL-CDIP). Read the licence first.
 
   - name: sroie
     enabled: false
@@ -52,12 +54,13 @@ datasets:
       Provides OCR ground truth and four structured fields (company, date,
       address, total). Treat as receipt benchmark, not general invoice dataset.
     source_url: https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE
-    licence: Academic research use only (ICDAR competition terms)
+    licence: HF copy tagged CC BY 4.0; ICDAR 2019 competition terms also apply
     licence_url: https://rrc.cvc.uab.es/?ch=13
     access: free
     download_method: hf
     hf_repo: jsdnrs/ICDAR2019-SROIE
-    default_max_samples: 626   # Full test set
+    hf_splits: [test]
+    default_max_samples: 361   # Full test split (train has 626)
     local_dir: datasets/sroie
     document_types:
       - invoice
@@ -67,6 +70,11 @@ datasets:
       - field_extraction_em
       - field_extraction_f1
       - bbox_iou
+    field_aliases:
+      total_amount: [total, grand_total, amount_due, total_price]
+      company: [company_name, issuer_name, vendor, vendor_name, store_name, seller, merchant_name]
+      date: [invoice_date, receipt_date, issue_date]
+      address: [company_address, vendor_address, store_address]
     notes: >
       Receipts are not general invoices. Do not use SROIE performance as a
       proxy for invoice extraction performance on other document types.
@@ -74,7 +82,7 @@ datasets:
   - name: cord
     enabled: false
     description: >
-      Consolidated Receipt Dataset. 11,000 receipt images with hierarchical
+      Consolidated Receipt Dataset. 1,000 released receipt images with hierarchical
       semantic annotations. Richer semantic categories than SROIE.
     source_url: https://github.com/clovaai/cord
     licence: CC BY 4.0
@@ -82,6 +90,7 @@ datasets:
     access: free
     download_method: hf
     hf_repo: naver-clova-ix/cord-v2
+    hf_splits: [test]
     default_max_samples: 100
     local_dir: datasets/cord
     document_types:
@@ -91,6 +100,11 @@ datasets:
       - ocr_wer
       - field_extraction_f1
       - bbox_iou
+    field_aliases:
+      total_amount: [total, grand_total, amount_due, total_price]
+      subtotal_amount: [subtotal, sub_total, subtotal_price]
+      tax_amount: [tax, tax_price, vat]
+      tip_amount: [tip]
     notes: >
       Hierarchical category structure. The adapter flattens key categories.
       Full CORD-v2 is ~1.8 GB.
@@ -102,22 +116,24 @@ datasets:
       each with 30 video frames. Supports identity-document OCR and field
       extraction evaluation. Uses academic template documents only.
     source_url: https://arxiv.org/abs/1807.05786
-    licence: Free for academic and non-commercial research use
+    licence: Source images public domain or public copyright licences; see paper
     licence_url: https://arxiv.org/abs/1807.05786
     access: manual_download
     download_method: manual
     manual_instructions: >
-      Download from http://l3i-share.univ-lr.fr/MIDV500/midv500.html and
-      extract to datasets/midv500/. Cite the paper in any publication.
+      Download from ftp://smartengines.com/midv-500/ (a few document
+      types are enough) and extract to datasets/midv500/<NN_doc>/. Cite the paper in any publication.
     default_max_samples: 50   # 50 clips (1 per doc type) is a reasonable subset
     local_dir: datasets/midv500
     document_types:
       - identity_document
     metrics_supported:
-      - field_extraction_em
+      - ocr_value_recall
+      - classification_accuracy
     notes: >
       Uses academic template documents. Do NOT use real personal identity
-      documents. No OCR ground truth is provided; only field annotations.
+      documents. No OCR ground truth is provided; only field values
+      under positional names (field01...). No perspective-correction metric yet.
       Cite: Bulatov et al. MIDV-500 2018.
 
   - name: ephoie
@@ -132,15 +148,14 @@ datasets:
     access: manual_download
     download_method: manual
     manual_instructions: >
-      Download from https://github.com/HCIILAB/EPHOIE following their
-      instructions and extract to datasets/ephoie/.
+      Apply for access as described at https://github.com/HCIILAB/EPHOIE, then
+      convert your copy to the layout in adapters/ephoie_adapter.py under datasets/ephoie/.
     default_max_samples: 100
     local_dir: datasets/ephoie
     document_types:
-      - academic_marksheet   # Only in limited sense; see notes
+      - other   # Exam headers are NOT academic marksheets
     metrics_supported:
       - ocr_cer
-      - ocr_wer
       - field_extraction_em
     notes: >
       EPHOIE documents are exam paper HEADERS, not full marksheets.
@@ -159,6 +174,7 @@ datasets:
     access: free
     download_method: hf
     hf_repo: aharley/rvl_cdip
+    hf_splits: [test]
     default_max_samples: 500   # NEVER set null for this dataset
     local_dir: datasets/rvl_cdip
     document_types:

@@ -7,17 +7,8 @@ data/processed/*
 reports/*
 !.gitkeep
 
-# Downloaded public datasets (large files; never commit)
-datasets/funsd/
-datasets/sroie/
-datasets/cord/
-datasets/midv500/
-datasets/ephoie/
-datasets/rvl_cdip/
-
-# Dataset index and download registry (generated; not source)
-datasets/.index/
-datasets/.download_registry.json
+# Downloaded public datasets, index and registry (never commit)
+/datasets/*
 
 # Keep the datasets/ directory itself tracked via a placeholder
-!datasets/.gitkeep
+!/datasets/.gitkeep
