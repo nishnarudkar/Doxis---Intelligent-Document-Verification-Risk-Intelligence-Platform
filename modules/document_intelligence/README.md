@@ -35,3 +35,14 @@ print(extraction.model_dump(mode="json"))
 - The pipeline can run with `use_llm=False` while the local model is being installed.
 
 Do not interpret model confidence as authenticity. Fields with unverified evidence are flagged for review.
+
+
+## Installing PaddleOCR (optional)
+
+Install a PaddlePaddle CPU or GPU build that matches your Python, operating system and CUDA runtime by following the official PaddlePaddle installation instructions. Then run:
+
+```bash
+pip install -r requirements-ocr.txt
+```
+
+Do not install a random CUDA wheel: a mismatched PaddlePaddle/CUDA combination can fail at import time. For the first integration run, use `use_gpu=False`; enable GPU only after confirming the installed PaddlePaddle build supports it.
