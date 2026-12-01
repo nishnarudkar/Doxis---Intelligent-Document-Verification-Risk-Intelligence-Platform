@@ -231,9 +231,6 @@ The model and server URL are configurable in `config/settings.py`. The pipeline 
 ### Optional dependencies for public dataset evaluation
 
 ```powershell
-# YAML config loading (required by all three evaluation scripts)
-pip install pyyaml
-
 # HuggingFace dataset downloads (SROIE, CORD, RVL-CDIP)
 pip install datasets
 ```
@@ -408,38 +405,41 @@ An optional evaluation pipeline benchmarks Doxis against six published research 
 | FUNSD | Application form | OCR text, key-value pairs, bounding boxes |
 | SROIE | Receipt (invoice-like) | OCR text, 4 structured fields, bounding boxes |
 | CORD | Receipt (invoice-like) | OCR text, semantic fields, bounding boxes |
-| MIDV-500 | Identity document | Field-level annotations |
+| MIDV-500 | Identity document | Field values (positional names), document corners |
 | EPHOIE *(optional)* | Exam paper header | OCR text, header fields |
 | RVL-CDIP *(optional)* | Mixed document classification | Classification labels only |
 
 ### Metrics implemented
 
 - **OCR:** Character Error Rate (CER), Word Error Rate (WER)
-- **Field extraction:** Exact Match, Normalised Exact Match, token-level Precision / Recall / F1
+- **Field extraction:** Exact Match, Normalised Exact Match, field-level Precision / Recall / F1, token F1
 - **Classification:** Accuracy, macro Precision / Recall / F1, confusion matrix
 - **Bounding boxes:** IoU, detection Precision / Recall / F1 at configurable threshold
 
 ### Quick evaluation (no dataset download required)
 
 ```powershell
-# Run mock evaluation to verify the pipeline is wired correctly
-python scripts/evaluate_public_datasets.py --datasets funsd
+# Unit tests cover the pipeline without data; with FUNSD present, self-test it:
+python scripts/evaluate_public_datasets.py --datasets funsd --predictor echo
+
+# Synthetic benchmark (separate from public datasets)
+python scripts/evaluate_synthetic_benchmark.py --root path/to/doxis_benchmark_v1
 ```
 
 ### Download and evaluate
 
 ```powershell
 # Install optional dependencies first
-pip install pyyaml datasets
+pip install "datasets>=2.19"
 
-# Download FUNSD (199 forms, free, CC BY 4.0)
+# Download FUNSD (199 forms; non-commercial research use)
 python scripts/download_public_datasets.py --datasets funsd
 
 # Prepare the sample index
 python scripts/prepare_public_datasets.py --datasets funsd
 
 # Evaluate against the Doxis OCR pipeline
-python scripts/evaluate_public_datasets.py --datasets funsd --use-doxis-pipeline
+python scripts/evaluate_public_datasets.py --datasets funsd --predictor doxis --max-samples 20
 ```
 
 Reports are written to `reports/public_datasets/<dataset>/` in JSON, CSV, and Markdown formats.
@@ -456,7 +456,7 @@ Reports are written to `reports/public_datasets/<dataset>/` in JSON, CSV, and Ma
 python -m pytest tests/ -v
 ```
 
-Expected output: **90 tests passing**.
+Expected output: **247 tests passing**.
 
 | Test file | Coverage |
 |-----------|---------|
@@ -464,6 +464,8 @@ Expected output: **90 tests passing**.
 | `tests/test_document_intelligence.py` | Classifier, extraction, ingestion validation |
 | `tests/test_dataset_adapters.py` | All six dataset adapters using temporary-directory fixtures |
 | `tests/test_normalization.py` | Text, date, amount, label normalisation functions |
+| `tests/test_public_dataset_pipeline.py` | Real layouts, downloader, predictors, runner, reports, scripts |
+| `tests/test_synthetic_benchmark.py` | Synthetic benchmark evaluation |
 | `tests/test_evaluation.py` | CER/WER, extraction F1, classification metrics, IoU, evaluation runner, report writer |
 
 No test requires a live Ollama server, an internet connection, or a downloaded public dataset.
@@ -524,10 +526,10 @@ This project is released for academic and research use. When using public datase
 
 | Dataset | Licence |
 |---------|---------|
-| FUNSD | CC BY 4.0 |
+| FUNSD | Non-commercial, research and educational use |
 | CORD | CC BY 4.0 |
-| SROIE | ICDAR academic use only |
-| MIDV-500 | Academic non-commercial use |
+| SROIE | Hugging Face copy CC BY 4.0; ICDAR 2019 terms also apply |
+| MIDV-500 | Public domain / public copyright licences; see paper |
 | EPHOIE | Academic use only |
 | RVL-CDIP | IIT-CDIP academic use only |
 
