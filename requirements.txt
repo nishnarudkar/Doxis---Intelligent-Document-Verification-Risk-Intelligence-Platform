@@ -6,3 +6,9 @@ Pillow>=10.0
 pytesseract>=0.3.10
 pydantic>=2.6,<3.0
 pytest>=8.0
+
+# Optional: required for public dataset config loading
+# pyyaml>=6.0
+
+# Optional: required for HuggingFace dataset downloads (SROIE, CORD, RVL-CDIP)
+# datasets>=2.19
