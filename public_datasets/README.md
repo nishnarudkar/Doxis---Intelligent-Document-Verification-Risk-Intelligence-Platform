@@ -1,119 +1,103 @@
 # Doxis Public Dataset Integration
 
-This package adds optional public-dataset evaluation to the Doxis platform.
-No dataset is downloaded automatically — every download is an explicit opt-in.
+This package adds an optional, self-contained evaluation pipeline to Doxis. It measures OCR, field extraction, document classification, and bounding-box quality against six published research datasets without modifying any existing Doxis module.
 
-## Supported datasets
-
-| Dataset | Document type | Licence | Download method | GT types |
-|---------|--------------|---------|-----------------|----------|
-| FUNSD | Application form | CC BY 4.0 | Free URL | OCR, field KV, bboxes |
-| SROIE | Receipt (invoice-like) | Academic only | HuggingFace | OCR, 4 fields, bboxes |
-| CORD | Receipt (invoice-like) | CC BY 4.0 | HuggingFace | OCR, semantic fields, bboxes |
-| MIDV-500 | Identity document | Academic non-commercial | Manual | Field extraction |
-| EPHOIE *(optional)* | Exam header ≠ marksheet | Academic only | Manual | OCR, header fields |
-| RVL-CDIP *(optional)* | Mixed (16 classes) | Academic only | HuggingFace | Classification only |
-
-## Important limitations
-
-- **SROIE** receipts are not general invoices. Performance on SROIE does not reflect invoice extraction quality for other document types.
-- **EPHOIE** contains Chinese exam paper *headers*, not academic marksheets. The two are different documents.
-- **MIDV-500** uses academic template documents. Never use real personal identity documents.
-- **RVL-CDIP** provides classification labels only — no OCR ground truth, no field annotations.
-- Risk scores in Doxis are review-priority heuristics, not fraud probabilities. Public datasets carry no fraud labels.
+**No dataset is downloaded automatically.** Every download is an explicit opt-in command. No dataset content is committed to the repository.
 
 ---
 
-## Installation
+## Table of Contents
 
-```powershell
-# Activate the project venv first
-.venv\Scripts\Activate.ps1
-
-# Required for YAML config loading
-pip install pyyaml
-
-# Required for HuggingFace dataset downloads (SROIE, CORD, RVL-CDIP)
-pip install datasets
-```
-
----
-
-## Download commands
-
-```powershell
-# List all available datasets
-python scripts/download_public_datasets.py --list
-
-# Download FUNSD (small, free, 199 forms)
-python scripts/download_public_datasets.py --datasets funsd
-
-# Download SROIE via HuggingFace
-python scripts/download_public_datasets.py --datasets sroie
-
-# Download CORD (100 samples by default)
-python scripts/download_public_datasets.py --datasets cord --max-samples 100
-
-# Download RVL-CDIP with strict sample cap (full dataset is 38 GB)
-python scripts/download_public_datasets.py --datasets rvl_cdip --max-samples 200
-
-# Dry run to see what would happen
-python scripts/download_public_datasets.py --datasets funsd --dry-run
-```
-
-MIDV-500 and EPHOIE require manual download. The download script will print instructions.
+1. [Supported Datasets](#supported-datasets)
+2. [What Each Dataset Measures](#what-each-dataset-measures)
+3. [Licence Summary](#licence-summary)
+4. [Architecture](#architecture)
+5. [Installation](#installation)
+6. [Workflow Overview](#workflow-overview)
+7. [Downloading Datasets](#downloading-datasets)
+8. [Preparing Datasets](#preparing-datasets)
+9. [Running Evaluation](#running-evaluation)
+10. [Output Files](#output-files)
+11. [Evaluation Metrics Reference](#evaluation-metrics-reference)
+12. [Extending the Pipeline](#extending-the-pipeline)
+13. [Important Limitations and Caveats](#important-limitations-and-caveats)
+14. [Dataset Citations](#dataset-citations)
 
 ---
 
-## Preparation commands
+## Supported Datasets
 
-After downloading, build the sample index:
-
-```powershell
-# Prepare all downloaded datasets
-python scripts/prepare_public_datasets.py
-
-# Prepare a specific dataset
-python scripts/prepare_public_datasets.py --datasets funsd
-
-# Limit to 50 samples during development
-python scripts/prepare_public_datasets.py --datasets funsd --max-samples 50
-```
-
-Index files are written to `datasets/.index/<dataset_name>.json`.
+| Dataset | Document category | Licence | Download method | Ground truth |
+|---------|------------------|---------|-----------------|--------------|
+| **FUNSD** | Application form | CC BY 4.0 | Free URL download | OCR text, key-value pairs, bounding boxes |
+| **SROIE** | Receipt (invoice-like) | Academic only | HuggingFace | OCR text, 4 structured fields, bounding boxes |
+| **CORD** | Receipt (invoice-like) | CC BY 4.0 | HuggingFace | OCR text, 50+ semantic fields, bounding boxes |
+| **MIDV-500** | Identity document | Academic non-commercial | Manual download | Field-level annotations |
+| **EPHOIE** *(optional)* | Exam paper header | Academic only | Manual download | OCR text, 8 header fields |
+| **RVL-CDIP** *(optional)* | Mixed (16 classes) | Academic only | HuggingFace | Classification label only |
 
 ---
 
-## Evaluation commands
+## What Each Dataset Measures
 
-```powershell
-# Evaluate with mock predictions (no ML models needed — tests the pipeline)
-python scripts/evaluate_public_datasets.py --datasets funsd
+### FUNSD — Form Understanding in Noisy Scanned Documents
 
-# Evaluate with Doxis OCR pipeline (PaddleOCR/Tesseract, no LLM)
-python scripts/evaluate_public_datasets.py --datasets sroie --use-doxis-pipeline
+FUNSD contains 199 real scanned forms with entity-level labels (`question`, `answer`, `header`, `other`) and linking annotations that connect question entities to their answer entities. It is the primary benchmark for the **application form** pipeline in Doxis.
 
-# Evaluate with OCR + LLM extraction (requires local Ollama)
-python scripts/evaluate_public_datasets.py --datasets funsd --use-doxis-pipeline --use-llm
+Supported metrics: OCR CER/WER · Key-value extraction F1 · Bounding-box IoU
 
-# Custom IoU threshold and reproducibility seed
-python scripts/evaluate_public_datasets.py --datasets cord --iou-threshold 0.75 --seed 42
+### SROIE — ICDAR 2019 Receipt OCR and Information Extraction
 
-# Custom output directory
-python scripts/evaluate_public_datasets.py --datasets funsd --output-dir reports/eval/
-```
+SROIE provides OCR ground truth at word level (four-point polygon plus text) and four structured fields: company name, date, address, and total amount. It exercises the invoice-type pipeline but represents a specific sub-type (retail receipts).
+
+**SROIE is not a general invoice dataset.** Performance on SROIE does not reflect extraction quality for purchase orders, pro-forma invoices, or other invoice formats.
+
+Supported metrics: OCR CER/WER · Exact Match and F1 for company, date, address, total · Bounding-box IoU
+
+### CORD — Consolidated Receipt Dataset
+
+CORD provides 11,000 annotated receipt images with hierarchical semantic categories (menu items, totals, tax, tip, store information). It is richer than SROIE but covers the same receipt domain.
+
+Supported metrics: OCR CER/WER · Semantic field F1 · Bounding-box IoU
+
+### MIDV-500 — Mobile Identity Document Video Dataset
+
+MIDV-500 covers 50 identity document types (national IDs, passports, driving licences) across 500 video clips. This adapter uses still frames. Ground truth provides field-level annotations (name, surname, birth date, document number, etc.) but no standalone OCR transcript.
+
+**MIDV-500 uses academic template documents. Never substitute real personal identity documents.**
+
+Supported metrics: Field extraction Exact Match and F1
+
+### EPHOIE — Exam Paper Head OCR and Information Extraction *(optional)*
+
+EPHOIE contains Chinese academic examination paper header regions labelled with eight fields: student name, student ID, school, subject, date, score, class, and teacher.
+
+**EPHOIE documents are exam paper headers, not academic marksheets.** An exam header records administrative metadata about a sitting; a marksheet records a student's grades across subjects. They are structurally different documents. Use this dataset only as a supplementary OCR benchmark.
+
+Supported metrics: OCR CER/WER · Header field extraction F1
+
+### RVL-CDIP — Document Image Classification *(optional)*
+
+RVL-CDIP is a 400,000-image classification dataset spanning 16 document categories (letter, form, email, invoice, etc.). It carries classification labels only — there is no OCR ground truth and no field-level annotation.
+
+**The full dataset is approximately 38 GB. Always set `--max-samples` when using this dataset.** The adapter enforces a default cap of 500 samples.
+
+Supported metrics: Classification accuracy, macro F1, confusion matrix
 
 ---
 
-## Output locations
+## Licence Summary
 
-| File | Description |
-|------|-------------|
-| `reports/public_datasets/<dataset>/eval_<dataset>_<timestamp>.json` | Full structured report |
-| `reports/public_datasets/<dataset>/eval_<dataset>_<timestamp>.csv` | Flat metrics summary |
-| `reports/public_datasets/<dataset>/eval_<dataset>_<timestamp>.md` | Human-readable Markdown |
-| `datasets/.index/<dataset>.json` | Sample index built during preparation |
-| `datasets/.download_registry.json` | Download provenance log |
+| Dataset | Licence | Key restriction |
+|---------|---------|----------------|
+| FUNSD | CC BY 4.0 | Attribute the authors |
+| CORD | CC BY 4.0 | Attribute the authors |
+| SROIE | ICDAR competition terms | Academic research only; do not redistribute raw files |
+| MIDV-500 | Academic non-commercial | Cite the paper; no commercial use |
+| EPHOIE | Academic only | Contact authors for access |
+| RVL-CDIP | IIT-CDIP terms | Academic research only |
+
+Always read the licence for the dataset you are using before publishing results. Downloaded dataset files must not be committed to this repository.
 
 ---
 
@@ -121,43 +105,440 @@ python scripts/evaluate_public_datasets.py --datasets funsd --output-dir reports
 
 ```
 public_datasets/
-    __init__.py
-    README.md
-    adapters/
-        base_adapter.py          # Abstract base + DatasetNotFoundError
-        funsd_adapter.py
-        sroie_adapter.py
-        cord_adapter.py
-        midv500_adapter.py
-        ephoie_adapter.py
-        rvl_cdip_adapter.py
-    normalization/
-        schema.py                # NormalizedSample Pydantic model
-        normalize_annotations.py # Text, date, amount, label normalisation
-    evaluation/
-        ocr_metrics.py           # CER, WER
-        extraction_metrics.py    # EM, NEM, token-level F1
-        classification_metrics.py # Accuracy, F1, confusion matrix
-        bbox_metrics.py          # IoU, detection P/R/F1
-        evaluation_runner.py     # Connects samples to metrics
-        report_generator.py      # JSON / CSV / Markdown output
-    config/
-        __init__.py              # DatasetConfig loader
-        datasets.yaml            # Dataset registry with licences
+│
+├── __init__.py
+├── README.md
+│
+├── adapters/
+│   ├── base_adapter.py              # Abstract BaseAdapter, DatasetNotFoundError, AdapterError
+│   ├── funsd_adapter.py             # FUNSDAdapter
+│   ├── sroie_adapter.py             # SROIEAdapter
+│   ├── cord_adapter.py              # CORDAdapter
+│   ├── midv500_adapter.py           # MIDV500Adapter
+│   ├── ephoie_adapter.py            # EPHOIEAdapter
+│   └── rvl_cdip_adapter.py          # RVLCDIPAdapter
+│
+├── normalization/
+│   ├── schema.py                    # NormalizedSample (Pydantic), TextBlock, NormalizedBoundingBox
+│   └── normalize_annotations.py     # Text, date, amount, label normalizers
+│
+├── evaluation/
+│   ├── ocr_metrics.py               # CER, WER, OCRMetricsSummary
+│   ├── extraction_metrics.py        # Exact Match, NEM, token F1, ExtractionMetricsSummary
+│   ├── classification_metrics.py    # Accuracy, F1, confusion matrix
+│   ├── bbox_metrics.py              # IoU, detection P/R/F1, BBoxMetricsSummary
+│   ├── evaluation_runner.py         # evaluate_dataset(); mock and Doxis pipeline modes
+│   └── report_generator.py          # to_json(), to_csv(), to_markdown(), write_reports()
+│
+└── config/
+    ├── __init__.py                  # DatasetConfig dataclass, load_dataset_configs()
+    └── datasets.yaml               # Dataset registry (name, licence, URLs, sample caps)
+```
 
-scripts/
-    download_public_datasets.py
-    prepare_public_datasets.py
-    evaluate_public_datasets.py
+### Data flow
+
+```
+datasets.yaml
+     │
+     ▼
+DatasetConfig (config/__init__.py)
+     │
+     ▼
+Adapter.load_samples()
+     │  raw dataset files → NormalizedSample objects
+     ▼
+evaluate_dataset(samples, predict_fn)
+     │  NormalizedSample → prediction dict → metric accumulators
+     ▼
+write_reports(result, output_dir)
+     │
+     ├── eval_<dataset>_<timestamp>.json
+     ├── eval_<dataset>_<timestamp>.csv
+     └── eval_<dataset>_<timestamp>.md
+```
+
+### NormalizedSample — the universal sample contract
+
+Every adapter produces `NormalizedSample` objects. Fields that a dataset does not provide remain `None`; they are never fabricated.
+
+```python
+NormalizedSample(
+    sample_id="funsd_train_0001",
+    dataset_name="funsd",
+    source_image_path="dataset/training_data/images/0001.png",
+    document_type="application",
+    split=DatasetSplit.TRAIN,
+
+    # OCR ground truth (None when dataset does not provide it)
+    ocr_ground_truth="Full Name John Doe Date 01/01/2024",
+    text_blocks=[TextBlock(text="Full Name", bbox=NormalizedBoundingBox(...), label="question")],
+    bounding_boxes=[NormalizedBoundingBox(x1=10, y1=20, x2=100, y2=40)],
+
+    # Structured field ground truth (empty dict when not available)
+    normalized_fields={"Full Name": "John Doe"},
+
+    # Raw source annotations preserved verbatim
+    raw_annotations={"form": [...]},
+
+    # Classification label (original dataset string)
+    classification_label="form",
+
+    metadata={"annotation_path": "..."},
+)
+```
+
+### BaseAdapter contract
+
+All adapters extend `BaseAdapter`:
+- Adapters **must not download data themselves**. That is the downloader script's job.
+- Adapters operate on already-downloaded data at a configurable `dataset_root`.
+- `load_samples()` respects `max_samples` and returns a plain `list[NormalizedSample]`.
+- `DatasetNotFoundError` is raised when the expected directory structure is missing, with a message telling the user which download command to run.
+
+---
+
+## Installation
+
+The `public_datasets` package has no additional runtime dependencies beyond the core Doxis requirements. The optional dependencies below are only needed for specific scripts.
+
+```powershell
+# Activate the project venv
+.venv\Scripts\Activate.ps1
+
+# Required to load datasets.yaml in the downloader and evaluation scripts
+pip install pyyaml
+
+# Required to download SROIE, CORD, and RVL-CDIP via HuggingFace
+pip install datasets
+```
+
+MIDV-500 and EPHOIE require manual download; no additional Python dependency is needed beyond the standard library.
+
+---
+
+## Workflow Overview
+
+```
+1. Download  →  2. Prepare  →  3. Evaluate  →  4. Review reports
+```
+
+Each step is a separate script. Steps 1 and 2 only need to run once per dataset. Step 3 can be run repeatedly with different configurations.
+
+---
+
+## Downloading Datasets
+
+```powershell
+# List all available datasets with access type and sample caps
+python scripts/download_public_datasets.py --list
+
+# Download FUNSD (199 forms, ~26 MB, CC BY 4.0)
+python scripts/download_public_datasets.py --datasets funsd
+
+# Download SROIE via HuggingFace
+python scripts/download_public_datasets.py --datasets sroie
+
+# Download CORD with a sample cap (full dataset is ~1.8 GB)
+python scripts/download_public_datasets.py --datasets cord --max-samples 100
+
+# Download RVL-CDIP with a strict cap — NEVER omit --max-samples for this dataset
+python scripts/download_public_datasets.py --datasets rvl_cdip --max-samples 200
+
+# Download multiple datasets in one command
+python scripts/download_public_datasets.py --datasets funsd sroie cord
+
+# Dry run: print what would happen without downloading anything
+python scripts/download_public_datasets.py --datasets funsd --dry-run
+```
+
+**MIDV-500 and EPHOIE require manual download.** Running the script for these datasets prints the access instructions and exits:
+
+```
+[midv500] MANUAL DOWNLOAD REQUIRED
+Download from http://l3i-share.univ-lr.fr/MIDV500/midv500.html
+and extract to datasets/midv500/. Cite the paper in any publication.
+```
+
+Downloaded files are stored in `datasets/<dataset_name>/` which is excluded from git tracking. A download registry at `datasets/.download_registry.json` records the source URL, licence, download timestamp, and sample cap used.
+
+---
+
+## Preparing Datasets
+
+The preparation step validates the downloaded structure and builds a sample index used for fast loading during evaluation.
+
+```powershell
+# Prepare all datasets that have been downloaded
+python scripts/prepare_public_datasets.py
+
+# Prepare a specific dataset
+python scripts/prepare_public_datasets.py --datasets funsd
+
+# Limit indexed samples (useful during development)
+python scripts/prepare_public_datasets.py --datasets funsd --max-samples 50
+
+# Write index to a custom location
+python scripts/prepare_public_datasets.py --output-dir my_index/
+```
+
+Index files are written to `datasets/.index/<dataset_name>.json` and contain sample counts, split distribution, and coverage statistics for each ground-truth type.
+
+Example index output:
+```json
+{
+  "name": "funsd",
+  "status": "ok",
+  "sample_count": 149,
+  "splits": ["train", "test"],
+  "has_ocr_gt": 149,
+  "has_field_gt": 149,
+  "has_classification_gt": 149,
+  "has_bbox_gt": 149
+}
 ```
 
 ---
 
-## Dataset source citations
+## Running Evaluation
 
-- **FUNSD**: Guillaume Jaume et al. "FUNSD: A Dataset for Form Understanding in Noisy Scanned Documents." ICDAR 2019.
-- **SROIE**: Huang et al. "ICDAR2019 Competition on Scanned Receipt OCR and Information Extraction." ICDAR 2019.
-- **CORD**: Park et al. "CORD: A Consolidated Receipt Dataset for Post-OCR Parsing." NeurIPS 2019.
-- **MIDV-500**: Bulatov et al. "MIDV-500: A Dataset for Identity Documents Analysis and Recognition on Mobile Devices in Video Stream." ICMV 2018.
-- **EPHOIE**: Wang et al. "Towards Robust Visual Information Extraction in Real World: New Dataset and Novel Solution." AAAI 2021.
-- **RVL-CDIP**: Harley et al. "Evaluation of Deep Convolutional Nets for Document Image Classification and Retrieval." ICDAR 2015.
+### Mock mode (no ML models required)
+
+Mock mode runs the full metric pipeline with empty predictions. It verifies that the adapters, normalization, metrics, and report writer are all wired correctly without requiring PaddleOCR, Tesseract, or Ollama.
+
+```powershell
+python scripts/evaluate_public_datasets.py --datasets funsd
+```
+
+In mock mode, OCR metrics will show 100% error rate and extraction metrics will show 0 F1 — this is expected. The purpose is pipeline verification, not measurement.
+
+### OCR pipeline mode (PaddleOCR / Tesseract)
+
+```powershell
+# Evaluate OCR and extraction using the Doxis pipeline (no LLM)
+python scripts/evaluate_public_datasets.py --datasets funsd --use-doxis-pipeline
+```
+
+This calls `run_document_intelligence()` on each sample image using `use_llm=False`. It measures OCR quality against ground truth without requiring a local Ollama server.
+
+### Full pipeline mode (OCR + LLM extraction)
+
+```powershell
+# Requires Ollama running locally with the configured model pulled
+python scripts/evaluate_public_datasets.py --datasets sroie --use-doxis-pipeline --use-llm
+```
+
+### Additional options
+
+```powershell
+# Set IoU threshold for bounding-box detection metrics (default: 0.5)
+python scripts/evaluate_public_datasets.py --datasets funsd --iou-threshold 0.75
+
+# Set a reproducibility seed recorded in the report (default: 42)
+python scripts/evaluate_public_datasets.py --datasets funsd --seed 123
+
+# Cap evaluated samples
+python scripts/evaluate_public_datasets.py --datasets cord --max-samples 50
+
+# Write reports to a custom directory
+python scripts/evaluate_public_datasets.py --datasets funsd --output-dir reports/eval/
+
+# Evaluate all downloaded datasets in one run
+python scripts/evaluate_public_datasets.py
+```
+
+---
+
+## Output Files
+
+All reports are written to `reports/public_datasets/<dataset_name>/` by default.
+
+| File | Format | Description |
+|------|--------|-------------|
+| `eval_<dataset>_<timestamp>.json` | JSON | Full structured report with all metric values, config, and timestamp |
+| `eval_<dataset>_<timestamp>.csv` | CSV | Flat metric summary suitable for spreadsheet comparison |
+| `eval_<dataset>_<timestamp>.md` | Markdown | Human-readable report with tables for each metric category |
+| `datasets/.index/<dataset>.json` | JSON | Sample index built during preparation |
+| `datasets/.download_registry.json` | JSON | Download provenance log |
+
+### Sample Markdown report structure
+
+```markdown
+# Doxis Evaluation Report — funsd
+Generated: 2026-12-01T10:30:00+00:00
+Elapsed: 12.4s
+
+## Summary
+| Total samples | 149 |
+| Evaluated     | 149 |
+| Skipped       | 0   |
+
+## Configuration
+- use_doxis_pipeline: True
+- iou_threshold: 0.5
+- random_seed: 42
+
+## OCR Metrics
+| Mean CER | 0.1823 |
+| Mean WER | 0.2104 |
+
+## Classification Metrics
+| Accuracy        | 0.9329 |
+| Macro Precision | 0.9329 |
+| Macro F1        | 0.9329 |
+
+## Field Extraction Metrics
+| Field     | EM     | NEM    | F1     |
+| Full Name | 0.6845 | 0.7248 | 0.8103 |
+| Date      | 0.5436 | 0.6107 | 0.7892 |
+
+## Bounding-Box Metrics
+| Mean IoU  | 0.7634 |
+| Precision | 0.8812 |
+| Recall    | 0.8543 |
+```
+
+---
+
+## Evaluation Metrics Reference
+
+### OCR metrics (`evaluation/ocr_metrics.py`)
+
+**Character Error Rate (CER)**
+
+```
+CER = edit_distance(reference_chars, hypothesis_chars) / len(reference_chars)
+```
+
+Lower is better. CER > 1.0 is possible when the hypothesis is much longer than the reference (over-generation). Both strings are whitespace-normalised before comparison.
+
+**Word Error Rate (WER)**
+
+```
+WER = edit_distance(reference_words, hypothesis_words) / len(reference_words)
+```
+
+Lower is better. Computed over whitespace-tokenized word sequences.
+
+Both metrics return `None` when the reference is empty or absent, and those samples are reported as skipped rather than penalised.
+
+---
+
+### Field extraction metrics (`evaluation/extraction_metrics.py`)
+
+**Exact Match (EM)**
+Whitespace-normalised string equality. Case-sensitive.
+
+**Normalised Exact Match (NEM)**
+Case-insensitive, punctuation-stripped string equality.
+
+**Token-level F1**
+Bag-of-words overlap following the SQuAD evaluation methodology.
+
+```
+precision = |common tokens| / |predicted tokens|
+recall    = |common tokens| / |reference tokens|
+F1        = 2 * precision * recall / (precision + recall)
+```
+
+**Key safeguard:** Fields absent from the ground truth are silently skipped — they are not counted as extraction failures. Fields present in the ground truth but absent from predictions count as misses (recall penalty). This prevents inflating scores by not predicting rare fields.
+
+---
+
+### Classification metrics (`evaluation/classification_metrics.py`)
+
+Standard multi-class metrics computed from a running confusion matrix:
+
+- **Accuracy** = correct predictions / total evaluated samples
+- **Per-class Precision** = TP / (TP + FP)
+- **Per-class Recall** = TP / (TP + FN)
+- **Per-class F1** = harmonic mean of precision and recall
+- **Macro averages** = unweighted mean across all classes
+
+Samples without a classification ground-truth label are counted as skipped, not as errors.
+
+---
+
+### Bounding-box metrics (`evaluation/bbox_metrics.py`)
+
+**IoU (Intersection over Union)**
+
+```
+IoU = area(A ∩ B) / area(A ∪ B)
+```
+
+**Detection metrics** (greedy matching at a configurable IoU threshold, default 0.5):
+
+- Each ground-truth box is matched to the highest-IoU unmatched predicted box.
+- Unmatched ground-truth boxes are false negatives.
+- Unmatched predicted boxes are false positives.
+- Precision, Recall, F1 are derived from TP/FP/FN counts.
+
+Samples with no ground-truth boxes are counted as skipped (not scored).
+
+---
+
+## Extending the Pipeline
+
+### Adding a new dataset adapter
+
+1. Create `public_datasets/adapters/<name>_adapter.py` extending `BaseAdapter`.
+2. Set `DATASET_NAME = "<name>"`.
+3. Implement `_iter_raw()` to yield `NormalizedSample` objects.
+4. Keep `raw_annotations` populated with the original source data.
+5. Add the dataset entry to `public_datasets/config/datasets.yaml`.
+6. Register the adapter class path in `_ADAPTER_MAP` in both `prepare_public_datasets.py` and `evaluate_public_datasets.py`.
+7. Write adapter tests in `tests/test_dataset_adapters.py` using a temporary-directory fixture.
+
+### Adding a new metric
+
+1. Add the metric function to the appropriate file in `evaluation/`.
+2. Update the corresponding `*Summary` dataclass's `add()` and `to_dict()` methods.
+3. Update `evaluation_runner.py` to call the new metric.
+4. Update `report_generator.py` to include the new metric in all three output formats.
+5. Write tests in `tests/test_evaluation.py`.
+
+---
+
+## Important Limitations and Caveats
+
+**SROIE is not a general invoice benchmark.**
+SROIE contains point-of-sale receipts with a fixed four-field structure. Invoice documents in production vary widely in layout, language, and field names. Do not use SROIE performance numbers to characterise general invoice extraction quality.
+
+**EPHOIE measures exam paper header extraction, not marksheet verification.**
+Exam paper headers contain administrative fields (student ID, subject, date). Academic marksheets contain subject-wise grades, aggregate scores, and institutional details. These are different documents; a model that extracts EPHOIE headers well does not necessarily perform well on marksheets.
+
+**MIDV-500 uses synthesised academic template documents.**
+Do not substitute real personal identity documents in any experiment, demo, or evaluation run. The platform does not verify document authenticity, and running real identity documents through any OCR or ML pipeline raises serious data-protection concerns.
+
+**RVL-CDIP is a classification-only benchmark.**
+It provides no OCR ground truth and no field-level annotations. Any OCR or extraction metric for RVL-CDIP will show "not evaluated" in the reports, which is correct behaviour.
+
+**Mock mode is a pipeline health check, not a measurement.**
+Running evaluation without `--use-doxis-pipeline` produces zero scores for most metrics because predictions are empty. This is intentional. It confirms the pipeline runs end-to-end without confirming that Doxis extracts anything correctly.
+
+**Public datasets carry no fraud labels.**
+Do not attempt to infer fraud labels from these datasets. Doxis risk scores remain review-priority heuristics; they are not grounded in any publicly labelled fraud dataset.
+
+---
+
+## Dataset Citations
+
+If you publish results using these datasets, cite the original papers:
+
+**FUNSD**
+> Guillaume Jaume, Hazim Kemal Ekenel, Jean-Philippe Thiran. "FUNSD: A Dataset for Form Understanding in Noisy Scanned Documents." *ICDAR Workshop on Robust Reading*, 2019.
+
+**SROIE**
+> Huang, Zheng, Kai Chen, Jianhua He, et al. "ICDAR2019 Competition on Scanned Receipt OCR and Information Extraction." *ICDAR*, 2019.
+
+**CORD**
+> Seunghyun Park, Seung Shin, Bado Lee, et al. "CORD: A Consolidated Receipt Dataset for Post-OCR Parsing." *Workshop on Document Intelligence at NeurIPS*, 2019.
+
+**MIDV-500**
+> Konstantin Bulatov, Daniil Almukhin, Daniil Nikolaev, et al. "MIDV-500: A Dataset for Identity Documents Analysis and Recognition on Mobile Devices in Video Stream." *ICMV*, 2018.
+
+**EPHOIE**
+> Jianfeng Wang, Zhengyuan Yang, Xiaowei Hu, et al. "Towards Robust Visual Information Extraction in Real World: New Dataset and Novel Solution." *AAAI*, 2021.
+
+**RVL-CDIP**
+> Adam W. Harley, Alex Ufkes, Konstantinos G. Derpanis. "Evaluation of Deep Convolutional Nets for Document Image Classification and Retrieval." *ICDAR*, 2015.
