@@ -1,0 +1,174 @@
+# Doxis public dataset registry
+# --------------------------------
+# Each entry documents a supported dataset, its licence, download method,
+# and configuration for the downloader script.
+#
+# Fields:
+#   name:          Canonical identifier (matches DATASET_NAME in adapters)
+#   enabled:       false = skipped by default; must be explicitly enabled
+#   description:   Short human-readable description
+#   source_url:    Original dataset homepage or paper
+#   licence:       Licence string
+#   licence_url:   Link to full licence text
+#   access:        free | credentials_required | manual_download
+#   download_method: hf | manual | url
+#   hf_repo:       HuggingFace dataset repo ID (when download_method=hf)
+#   default_max_samples: Safeguard; set to null for small datasets
+#   local_dir:     Relative path under datasets/ where data is stored
+#   document_types: Doxis document types this dataset exercises
+#   metrics_supported: What evaluation metrics this dataset supports
+#   notes:         Important caveats
+
+datasets:
+
+  - name: funsd
+    enabled: false
+    description: >
+      Form Understanding in Noisy Scanned Documents. 199 real scanned forms
+      with entity labels and linking annotations. Supports OCR, key-value
+      extraction, and bounding-box evaluation for application forms.
+    source_url: https://guillaumejaume.github.io/FUNSD/
+    licence: CC BY 4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    access: free
+    download_method: url
+    download_url: https://guillaumejaume.github.io/FUNSD/dataset.zip
+    default_max_samples: null   # Only 199 total; safe to load all
+    local_dir: datasets/funsd
+    document_types:
+      - application
+    metrics_supported:
+      - ocr_cer
+      - ocr_wer
+      - field_extraction_f1
+      - bbox_iou
+    notes: >
+      Contains real scanned forms. Licence permits research use.
+
+  - name: sroie
+    enabled: false
+    description: >
+      ICDAR 2019 SROIE — Scanned Receipts OCR and Information Extraction.
+      Provides OCR ground truth and four structured fields (company, date,
+      address, total). Treat as receipt benchmark, not general invoice dataset.
+    source_url: https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE
+    licence: Academic research use only (ICDAR competition terms)
+    licence_url: https://rrc.cvc.uab.es/?ch=13
+    access: free
+    download_method: hf
+    hf_repo: jsdnrs/ICDAR2019-SROIE
+    default_max_samples: 626   # Full test set
+    local_dir: datasets/sroie
+    document_types:
+      - invoice
+    metrics_supported:
+      - ocr_cer
+      - ocr_wer
+      - field_extraction_em
+      - field_extraction_f1
+      - bbox_iou
+    notes: >
+      Receipts are not general invoices. Do not use SROIE performance as a
+      proxy for invoice extraction performance on other document types.
+
+  - name: cord
+    enabled: false
+    description: >
+      Consolidated Receipt Dataset. 11,000 receipt images with hierarchical
+      semantic annotations. Richer semantic categories than SROIE.
+    source_url: https://github.com/clovaai/cord
+    licence: CC BY 4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    access: free
+    download_method: hf
+    hf_repo: naver-clova-ix/cord-v2
+    default_max_samples: 100
+    local_dir: datasets/cord
+    document_types:
+      - invoice
+    metrics_supported:
+      - ocr_cer
+      - ocr_wer
+      - field_extraction_f1
+      - bbox_iou
+    notes: >
+      Hierarchical category structure. The adapter flattens key categories.
+      Full CORD-v2 is ~1.8 GB.
+
+  - name: midv500
+    enabled: false
+    description: >
+      Mobile Identity Document Video Dataset. 50 document types (500 clips),
+      each with 30 video frames. Supports identity-document OCR and field
+      extraction evaluation. Uses academic template documents only.
+    source_url: https://arxiv.org/abs/1807.05786
+    licence: Free for academic and non-commercial research use
+    licence_url: https://arxiv.org/abs/1807.05786
+    access: manual_download
+    download_method: manual
+    manual_instructions: >
+      Download from http://l3i-share.univ-lr.fr/MIDV500/midv500.html and
+      extract to datasets/midv500/. Cite the paper in any publication.
+    default_max_samples: 50   # 50 clips (1 per doc type) is a reasonable subset
+    local_dir: datasets/midv500
+    document_types:
+      - identity_document
+    metrics_supported:
+      - field_extraction_em
+    notes: >
+      Uses academic template documents. Do NOT use real personal identity
+      documents. No OCR ground truth is provided; only field annotations.
+      Cite: Bulatov et al. MIDV-500 2018.
+
+  - name: ephoie
+    enabled: false
+    description: >
+      Exam Paper Head OCR and Information Extraction. Chinese academic exam
+      paper headers. Optional benchmark.
+      IMPORTANT: exam paper headers are NOT academic marksheets.
+    source_url: https://github.com/HCIILAB/EPHOIE
+    licence: Academic research use only
+    licence_url: https://github.com/HCIILAB/EPHOIE
+    access: manual_download
+    download_method: manual
+    manual_instructions: >
+      Download from https://github.com/HCIILAB/EPHOIE following their
+      instructions and extract to datasets/ephoie/.
+    default_max_samples: 100
+    local_dir: datasets/ephoie
+    document_types:
+      - academic_marksheet   # Only in limited sense; see notes
+    metrics_supported:
+      - ocr_cer
+      - ocr_wer
+      - field_extraction_em
+    notes: >
+      EPHOIE documents are exam paper HEADERS, not full marksheets.
+      Performance on this dataset does not reflect Doxis marksheet
+      verification capability. Treat as supplementary OCR benchmark.
+
+  - name: rvl_cdip
+    enabled: false
+    description: >
+      RVL-CDIP document image classification dataset. 400,000 document
+      images across 16 classes. Classification labels only; no OCR GT.
+      ALWAYS set max_samples (default 500) to avoid loading the full dataset.
+    source_url: https://huggingface.co/datasets/aharley/rvl_cdip
+    licence: Derived from IIT-CDIP; academic research only
+    licence_url: https://ir.nist.gov/cdip/
+    access: free
+    download_method: hf
+    hf_repo: aharley/rvl_cdip
+    default_max_samples: 500   # NEVER set null for this dataset
+    local_dir: datasets/rvl_cdip
+    document_types:
+      - invoice
+      - application
+      - other
+    metrics_supported:
+      - classification_accuracy
+      - classification_f1
+    notes: >
+      Full dataset is ~38 GB. Use default_max_samples or a small
+      configurable sample. Classification labels only; no field GT.
+      Do not download automatically.
