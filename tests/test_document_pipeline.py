@@ -152,6 +152,56 @@ def test_paddle_result_keeps_lines(monkeypatch):
     assert (r.engine, r.text) == ("paddleocr", "first\nsecond")
 
 
+class TwoPass:
+    """Paddle stand-in that answers differently with and without the angle classifier."""
+
+    def __init__(self, upright, turned):
+        self.answers, self.calls = {False: upright, True: turned}, []
+
+    def ocr(self, image, cls=True):
+        self.calls.append(cls)
+        return [[[QUAD, (text, confidence)] for text, confidence in self.answers[cls]]]
+
+
+def test_angle_classifier_is_not_used_on_confident_pages(monkeypatch):
+    e = engine(None, monkeypatch)
+    e._paddle = paddle = TwoPass([("9", .99)], [("6", .99)])
+    assert e.extract(IMG).text == "9" and paddle.calls == [False]
+
+
+@pytest.mark.parametrize("upright,turned,text", [([("x", .6)], [("TAX INVOICE", .97)], "TAX INVOICE"),
+                                                 ([("9", .7)], [("6", .5)], "9"), ([], [("TOTAL", .9)], "TOTAL")])
+def test_unsure_pages_retry_with_the_classifier_and_keep_the_better_reading(monkeypatch, upright, turned, text):
+    e = engine(None, monkeypatch)
+    e._paddle = paddle = TwoPass(upright, turned)
+    assert e.extract(IMG).text == text and paddle.calls == [False, True]
+
+
+def test_paddle_is_created_and_used_on_one_thread(monkeypatch):
+    """Like PaddlePaddle on CPU, this engine fails when used from another thread than its creator's."""
+    import sys
+    import threading
+    import types
+
+    class ThreadBound:
+        def __init__(self, **kw):
+            self.owner = threading.get_ident()
+
+        def ocr(self, image, cls=True):
+            if threading.get_ident() != self.owner:
+                raise RuntimeError("could not execute a primitive")
+            return [[[QUAD, ("Total", .99)]]]
+
+    monkeypatch.setitem(sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCR=ThreadBound))
+    e = DocumentOCR()
+    results = [e.extract(IMG)]
+    for _ in range(3):  # like Streamlit reruns, each on a new thread
+        worker = threading.Thread(target=lambda: results.append(e.extract(IMG)))
+        worker.start()
+        worker.join()
+    assert [(r.engine, r.text) for r in results] == [("paddleocr", "Total")] * 4
+
+
 def test_page_without_text_is_not_an_outage(monkeypatch):
     r = engine([None], monkeypatch).extract(IMG)
     assert (r.engine, r.text) == ("paddleocr", "")
