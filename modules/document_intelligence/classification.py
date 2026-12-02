@@ -12,7 +12,8 @@ from schemas.extraction import PageExtraction
 # types ("date of birth" is on applications and identity documents) do not belong here.
 _KEYWORDS = {
     DocumentType.INVOICE: ("invoice", "bill to", "subtotal", "tax invoice", "amount due", "invoice no",
-                           "invoice number", "grand total"),
+                           "invoice number", "grand total", "cash bill", "official receipt", "cash receipt", "sales receipt",
+                           "payment receipt", "receipt no", "receipt number"),
     DocumentType.RENTAL_AGREEMENT: ("rental agreement", "lease agreement", "rent agreement", "monthly rent", "tenant",
                                     "landlord", "lessor", "lessee", "security deposit"),
     DocumentType.CERTIFICATE: ("certificate", "certify that", "awarded to", "hereby certifies", "certificate number"),
@@ -30,17 +31,37 @@ _PATTERNS = {kind: [re.compile(rf"(?<!\w){re.escape(k)}(?!\w)") for k in keyword
 
 TITLE_CHARS = 200
 
+# A receipt often has no title at all. It is recognised by its structure instead: a total
+# followed by a figure, and a payment or till word. Marksheet totals ("total marks") do not count.
+# The figure must look like money: decimals or digit grouping, or a whole number of 3 to 7
+# digits that is not a year ("total budget of 2026" is prose, "total % 92081358" a reference).
+# Only money words may sit in between ("Total (RM) :", "TOTAL SALES", "Tota1 RM inc.GST").
+_MONEY_WORDS = r"(?:rm|rp|rs|inr|usd|myr|idr|sales|amount|due|payable|inc|incl|excl|gst|vat|tax|qty|price|paid)"
+_RECEIPT_TOTAL = re.compile(rf"(?<!\w)tota[l1](?:[^\w]*{_MONEY_WORDS}(?!\w))*[^\w]*"
+                            r"(?:\d[\d,.]*[.,]\d{2,3}(?![\d.,])|(?!(?:19|20)\d\d(?!\d))\d{3,7}(?![\d.,]))")
+# Till words. Generic ones ("item", "tax", "change of address" aside) are left out.
+_RECEIPT_WORDS = re.compile(r"(?<!\w)(cash|change|card|visa|mastercard|tunai|kembali|rounding|round amt|gst|vat|"
+                            r"cashier|tendered)(?!\w)")
+
+
+def looks_like_receipt(normalized: str) -> bool:
+    return bool(_RECEIPT_TOTAL.search(normalized) and _RECEIPT_WORDS.search(normalized))
+
 
 def classify_document(text: str) -> tuple[DocumentType, float, list[str]]:
     """Return (type, heuristic signal strength, warnings). The strength is not a probability."""
     normalized = re.sub(r"\s+", " ", (text or "").lower())
     scores = {kind: sum(1 for p in patterns if p.search(normalized)) for kind, patterns in _PATTERNS.items()}
+    receipt = looks_like_receipt(normalized)
+    if receipt:
+        scores[DocumentType.INVOICE] += 1
     best = max(scores, key=scores.get)
     if scores[best] == 0:
         return DocumentType.GENERAL, 0.35, ["No strong document-type keyword pattern was found."]
     # One incidental phrase in a long text ("... certify that ...") does not name the document.
-    # A single signal counts only where titles are printed.
-    if scores[best] == 1 and not any(p.search(normalized[:TITLE_CHARS]) for p in _PATTERNS[best]):
+    # A single signal counts only where titles are printed; receipt structure counts anywhere.
+    in_title = any(p.search(normalized[:TITLE_CHARS]) for p in _PATTERNS[best])
+    if scores[best] == 1 and not in_title and not (best == DocumentType.INVOICE and receipt):
         return DocumentType.GENERAL, 0.35, ["Only one weak document-type signal was found, outside the title."]
     total = sum(scores.values())
     confidence = min(0.90, 0.50 + 0.10 * scores[best] + 0.05 * (scores[best] / max(total, 1)))

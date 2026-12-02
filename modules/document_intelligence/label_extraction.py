@@ -20,6 +20,7 @@ MIN_OCR_CONFIDENCE = 0.60
 _BLANK = re.compile(r"^(\[?\s*blank\s*\]?|[_.\-\s]+|n/?a)$", re.IGNORECASE)
 _MAX_LABEL_WORDS = 6
 _EVIDENCE_SOURCE = {"pdf_text_layer": "pdf_text_layer"}
+_CURRENCY_WORDS = {"rm", "rp", "rs", "inr", "usd", "eur", "gbp", "sgd", "myr", "idr", "aud", "cad"}
 
 
 @dataclass(frozen=True)
@@ -100,11 +101,26 @@ def _split_label(text: str) -> tuple[str, str] | None:
     return (label.strip(), value.strip()) if len(label.split()) <= _MAX_LABEL_WORDS else None
 
 
-def _neighbour(segments: list[Segment], i: int, taken: set[int], is_label) -> int | None:
+def _filler(text: str, amount: bool) -> bool:
+    """A stray colon between a label and its value ("TOTAL  :  1.00"), or for an amount label a
+    lone currency code ("TOTAL  RM  21.60"). For "Currency: INR" the code is the value."""
+    return not text.strip(" :;.,'`") or (amount and field_key(text) in _CURRENCY_WORDS)
+
+
+_GLUED_DATE = re.compile(r"(date|tarikh)\W{0,2}(\d.*)", re.IGNORECASE)
+
+
+def _glued_date(text: str) -> tuple[str, str] | None:
+    """ "Date.09/02/2018" or "Date29/01/2018": OCR lost the colon or space after the label."""
+    m = _GLUED_DATE.fullmatch(text.strip())
+    return (m[1], m[2]) if m and parse_date(m[2]) else None
+
+
+def _neighbour(segments: list[Segment], i: int, taken: set[int], is_label, amount: bool = False) -> int | None:
     """Index of the segment holding the value of label ``i``."""
     me = segments[i]
     free = [j for j, s in enumerate(segments)
-            if j != i and j not in taken and s.page == me.page and not is_label(j)]
+            if j != i and j not in taken and s.page == me.page and not is_label(j) and not _filler(s.text, amount)]
     if me.bbox is None:
         return i + 1 if i + 1 in free else None
     a, height = me.bbox, me.bbox.y2 - me.bbox.y1
@@ -124,17 +140,68 @@ def _neighbour(segments: list[Segment], i: int, taken: set[int], is_label) -> in
     return min(below, key=lambda j: segments[j].bbox.y1)
 
 
+def label_key(text: str) -> str:
+    """field_key of a printed label, ignoring a currency marker ("Total (RM)") and OCR's
+    1/l and 0/o swaps inside words ("Tota1")."""
+    words = []
+    for word in field_key(text).split("_"):
+        if re.fullmatch(r"[a-z][a-z01]*[a-z][a-z01]*", word):
+            word = word.replace("0", "o").replace("1", "l")
+        if word and word not in _CURRENCY_WORDS:
+            words.append(word)
+    return "_".join(words)
+
+
+def _is_amount(text: str) -> bool:
+    return parse_amount(text) is not None and is_regular_amount(text)
+
+
+def _is_date(text: str) -> bool:
+    return parse_date(text) is not None
+
+
+def _value_beside(segments: list[Segment], i: int, test, below: bool) -> bool:
+    """A value passing ``test`` right of segment i on its row ("TOTAL      91,000") or, if
+    ``below``, directly under it ("Date" over "15/01/2019")."""
+    me = segments[i]
+    if me.bbox is None:
+        return False
+    a, height = me.bbox, me.bbox.y2 - me.bbox.y1
+    for j, s in enumerate(segments):
+        if j == i or s.page != me.page or s.bbox is None or not test(s.text):
+            continue
+        if same_row(a, s.bbox) and s.bbox.x1 >= a.x2 - height:
+            return True
+        if below and a.y2 - height / 2 <= s.bbox.y1 <= a.y2 + 1.5 * height and s.bbox.x1 < a.x2 and s.bbox.x2 > a.x1:
+            return True
+    return False
+
+
 def read_labels(pages: list[PageExtraction], document_type: DocumentType | None = None) -> list[LabelValue]:
     """All label/value pairs, in reading order. Repeated labels are all returned."""
-    known = {field_key(label) for spec in fields_for(document_type) for label in spec.labels} if document_type else set()
+    specs = fields_for(document_type) if document_type else ()
+    known = {field_key(label) for spec in specs for label in spec.labels}
+    kinds = {field_key(label): spec.kind for spec in specs for label in reversed(spec.labels)}
+
+    def bare_label(segments: list[Segment], i: int) -> bool:
+        k = label_key(segments[i].text)
+        if k not in known:
+            return False
+        if "_" in k:
+            return True
+        if kinds.get(k) == "amount":
+            return _value_beside(segments, i, _is_amount, below=False)
+        if kinds.get(k) == "date":
+            return _value_beside(segments, i, _is_date, below=True)
+        return False
     out: list[LabelValue] = []
     for page in pages:
         segments = page_segments(page)
         # Known labels are accepted without a colon: OCR drops colons easily. A bare word
-        # such as "name" or "total" is too common for that.
-        bare = {i for i, s in enumerate(segments)
-                if (k := field_key(s.text)) in known and "_" in k}
-        split = [_split_label(s.text) for s in segments]
+        # such as "name" or "total" is too common for that, unless it is an amount or date
+        # label with such a value beside it, as receipts print "TOTAL   91,000".
+        bare = {i for i in range(len(segments)) if bare_label(segments, i)}
+        split = [_glued_date(s.text) or _split_label(s.text) for s in segments]
 
         def is_label(j: int) -> bool:
             return j in bare or split[j] is not None
@@ -147,14 +214,15 @@ def read_labels(pages: list[PageExtraction], document_type: DocumentType | None 
             where = segment
             if value and not value.strip(".,;:'`"):  # OCR specks after the colon
                 value = ""
-            if not value and (j := _neighbour(segments, i, taken, is_label)) is not None:
+            amount = kinds.get(label_key(label)) == "amount"
+            if not value and (j := _neighbour(segments, i, taken, is_label, amount)) is not None:
                 # Boilerplate headings can sit under an empty label, but a value never
                 # spans many words in capitals.
                 value, where = segments[j].text, segments[j]
                 taken.add(j)
             if _BLANK.match(value):
                 value = ""
-            if key := field_key(label):
+            if key := label_key(label):
                 out.append(LabelValue(label, key, value, where))
     return out
 
@@ -190,6 +258,14 @@ def _items(pairs: list[LabelValue], used: set[str], marks: bool) -> list[LabelVa
     return found
 
 
+def _only_date_line(pages: list[PageExtraction]) -> Segment | None:
+    """A line holding nothing but a date (and time), as receipts print the sale date without a
+    label. Used only when the pages show exactly one distinct date; with several there is no
+    telling which is the invoice date."""
+    lines = [s for page in pages for s in page_segments(page) if parse_date(s.text)]
+    return lines[0] if lines and len({parse_date(s.text) for s in lines}) == 1 else None
+
+
 def extract_by_labels(pages: list[PageExtraction], document_type: DocumentType) -> dict[str, ExtractedField]:
     """Fields of ``document_type`` whose label and value are both printed."""
     pairs = read_labels(pages, document_type)
@@ -205,6 +281,10 @@ def extract_by_labels(pages: list[PageExtraction], document_type: DocumentType) 
                 fields[spec.name] = _as_field(pair, spec.kind)
             if pair or blank:  # a blank specific label must not fall through to a generic one
                 break
+    if document_type == DocumentType.INVOICE and "invoice_date" not in fields:
+        if (line := _only_date_line(pages)) is not None:
+            fields["invoice_date"] = _as_field(LabelValue("", "invoice_date", line.text, line), "date").model_copy(
+                update={"extraction_method": "date_line"})
     marks = document_type == DocumentType.ACADEMIC_MARKSHEET
     if marks or document_type == DocumentType.INVOICE:
         items = _items(pairs, known, marks)
