@@ -57,6 +57,11 @@ amount, then subtotal, tax, discount and total below. Values are copied as print
 "Label: value" pairs take precedence, and the LLM never replaces table values. Cells that cannot be attributed mark the
 table uncertain, which turns an arithmetic mismatch into `needs_review`.
 
+Each row with a quantity, unit price and amount is also checked on its own (`arithmetic_mismatch`, check name
+"Line item N"): quantity x unit price must equal the printed amount, within 0.01 plus half a cent per unit because unit
+prices are printed rounded. Only rows read from the table layout are checked, never values proposed by the LLM. The
+difference also stays in the processing messages.
+
 ## Receipts
 
 Receipts are treated as invoices. Many have no title, so besides keywords ("cash bill", "official receipt",
@@ -146,11 +151,6 @@ Presence heuristics only: none of them establishes authenticity, issuer or signe
   and, inside each stamp, only ink of that stamp's own colour. Strokes cut by removed rules or removed stamp ink are
   rejoined at those places only, so a signature across a stamp stays one stroke.
 
-Open items for the module owner:
-
-1. The OpenCV fallback unpacks `detectAndDecode`'s `(text, points, straight)` result as `(success, text, points)`.
-2. Errors in the multi-QR OpenCV path are swallowed (`except (cv2.error, AttributeError): pass`).
-
 ## Known limitations
 
 - Tilted photos are straightened between 1 and 20 degrees. On the 12 benchmark documents photographed at 0, +-2 to 3,
@@ -168,8 +168,6 @@ Open items for the module owner:
   are less reliable.
 - Stamps: broken rings, thin outlines and unframed text stamps are missed (held-out recall 0.44); black stamps are never
   found. Signatures on real scans: held-out false-positive rate 0.44 on a small hand-labelled sample.
-- Quantity x unit price differences are reported as processing messages. They do not yet contribute to the review
-  priority, which would need a check in `modules/verification`.
 - The generic-form signal was set on FUNSD training pages only. There is no labelled non-form data, so its false-positive
   rate is unknown.
 - Numeric dates are read day first. Text dates need English month names.

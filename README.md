@@ -460,13 +460,15 @@ All tests run offline without a live Ollama server, network access, or downloade
 | `tests/test_schemas.py` | Pydantic schema constraints, bounding boxes, contract shapes |
 | `tests/test_document_intelligence.py` | Classifier, extraction, ingestion validation |
 | `tests/test_document_pipeline.py` | Ingestion guards, OCR fallback, angle-classifier retry, thread isolation, rule/LLM reconciliation |
-| `tests/test_table_extraction.py` | Invoice table parsing, row arithmetic, document scope, weak title signals |
+| `tests/test_table_extraction.py` | Invoice tables, line-item arithmetic checks, document scope, weak title signals |
+| `tests/test_receipts.py` | Receipt classification, colonless/OCR-noisy labels, totals, date-time parsing |
 | `tests/test_visual_detection.py` | QR, barcode, stamp, and signature presence detectors |
 | `tests/test_verification.py` | Consistency checks, PDF forensics, risk scoring, unified report, review marks |
 | `tests/test_dashboard.py` | Streamlit dashboard rendering, XSS safety, review persistence |
 | `tests/test_dataset_adapters.py` | Public dataset adapters with temporary-directory fixtures |
 | `tests/test_normalization.py` | Text, date, amount, and label normalization |
 | `tests/test_public_dataset_pipeline.py` | Dataset downloader, predictors, evaluation runner, report writer |
+| `tests/test_real_documents.py` | Real-document label drafting, validation, scoring, and gitignore rules |
 | `tests/test_evaluation.py` | CER/WER, extraction F1, classification metrics, IoU |
 | `tests/test_invoice_benchmark.py` | 300-invoice benchmark evaluator |
 | `tests/test_synthetic_benchmark.py` | Synthetic benchmark evaluator |
@@ -476,7 +478,7 @@ All tests run offline without a live Ollama server, network access, or downloade
 ## Important Limitations
 
 - **OCR & Extraction** — Accuracy depends on scan DPI and legibility. PaddleOCR 2.x is targeted (3.x is not compatible without API updates). Without Ollama, extraction relies on deterministic label and table rules.
-- **Tables & Forms** — `table_extraction.py` handles a single item table with explicit `Description` and `Amount` headers on one page; multi-page or header-less tables are not extracted. Quantity × unit price discrepancies emit processing warnings rather than risk points.
+- **Tables & Forms** — `table_extraction.py` handles a single item table with explicit `Description` and `Amount` headers on one page; multi-page or header-less tables are not extracted. Layout-extracted rows with quantity, unit price, and amount are checked via `arithmetic_mismatch` (`Line item N`, contributing 25 risk points when certain or `needs_review` when the table is uncertain).
 - **Visual Detection** — Stamp and signature detectors are presence heuristics only (see [`docs/PIPELINE.md`](docs/PIPELINE.md) for known recall/false-positive limits and the signature-over-stamp overlap case). QR/barcode decoding does not verify cryptographic signatures or issuer identity.
 - **Risk Score Interpretation** — A score of `0` does not prove authenticity, and a high score does not prove fraud. Always pair findings with human review.
 - **Public Benchmarks** — SROIE receipts, EPHOIE headers, MIDV-500 templates, and RVL-CDIP labels represent narrow domains and must not be conflated with general production performance or real identity documents.
