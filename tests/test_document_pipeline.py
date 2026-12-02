@@ -8,7 +8,7 @@ import json
 import urllib.error
 
 import cv2
-import fitz
+import pymupdf
 import numpy as np
 import pytest
 from PIL import Image
@@ -36,7 +36,7 @@ def image_bytes(fmt="PNG", size=(40, 20)):
 
 
 def pdf_bytes(*pages, **save):
-    pdf = fitz.open()
+    pdf = pymupdf.open()
     for text in pages:
         pdf.new_page().insert_text((50, 60), text, fontsize=11)
     return pdf.tobytes(**save)
@@ -72,7 +72,7 @@ def test_invalid_content_is_rejected(name, content):
 
 
 def test_password_protected_pdf():
-    locked = pdf_bytes("secret", encryption=fitz.PDF_ENCRYPT_AES_256, user_pw="x", owner_pw="y")
+    locked = pdf_bytes("secret", encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="x", owner_pw="y")
     with pytest.raises(DocumentError, match="password"):
         load_document(locked, "a.pdf")
 

@@ -6,7 +6,7 @@ import hashlib
 from datetime import date, datetime, timezone
 
 import cv2
-import fitz
+import pymupdf
 import numpy as np
 import pytest
 
@@ -203,7 +203,7 @@ def test_boxes_are_clamped_to_the_contract():
 # ---------------------------------------------------------------- metadata
 
 def pdf(**metadata):
-    doc = fitz.open()
+    doc = pymupdf.open()
     doc.new_page()
     doc.set_metadata(metadata)
     return doc.tobytes()

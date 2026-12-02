@@ -5,8 +5,6 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-import pytest
-
 from public_datasets.evaluation.ocr_metrics import (
     character_error_rate,
     word_error_rate,

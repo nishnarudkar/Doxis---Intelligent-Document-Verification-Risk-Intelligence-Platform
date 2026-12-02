@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import cv2
-import fitz
+import pymupdf
 import numpy as np
 import pytest
 import zxingcpp
@@ -30,10 +30,10 @@ def barcode_page(text, fmt="Code128", dpi=220, width_pt=273):
     """Barcode placed in a PDF and rendered, as the pipeline renders uploads."""
     code = np.array(zxingcpp.write_barcode_to_image(zxingcpp.create_barcode(text, getattr(zxingcpp.BarcodeFormat, fmt)),
                                                     scale=4))
-    pdf = fitz.open()
+    pdf = pymupdf.open()
     p = pdf.new_page()
     p.insert_text((42, 60), "DOCUMENT BARCODE", fontsize=9)
-    p.insert_image(fitz.Rect(42, 80, 42 + width_pt, 165), stream=cv2.imencode(".png", code)[1].tobytes(),
+    p.insert_image(pymupdf.Rect(42, 80, 42 + width_pt, 165), stream=cv2.imencode(".png", code)[1].tobytes(),
                    keep_proportion=False)
     pix = p.get_pixmap(dpi=dpi, alpha=False)
     return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, 3)[:, :, ::-1].copy()

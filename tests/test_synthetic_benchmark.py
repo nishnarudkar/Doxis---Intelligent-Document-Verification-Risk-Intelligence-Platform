@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-import fitz
+import pymupdf
 import pytest
 
 from modules.document_intelligence.ocr import OCRResult
@@ -22,7 +22,7 @@ def build(root, cases):
     (root / "documents").mkdir(parents=True)
     entries = []
     for case_id, kind, text, anomalies in cases:
-        pdf = fitz.open()
+        pdf = pymupdf.open()
         pdf.new_page().insert_text((50, 50), text, fontsize=11)
         content = pdf.tobytes()
         (root / "documents" / f"{case_id}.pdf").write_bytes(content)

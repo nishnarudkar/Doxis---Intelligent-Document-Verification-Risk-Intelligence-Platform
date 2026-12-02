@@ -1,5 +1,3 @@
-import hashlib
-import numpy as np
 import pytest
 
 from modules.document_intelligence.ingestion import load_document

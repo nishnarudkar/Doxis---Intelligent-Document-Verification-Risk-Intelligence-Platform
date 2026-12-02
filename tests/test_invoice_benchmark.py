@@ -6,7 +6,7 @@ import hashlib
 import json
 from datetime import date
 
-import fitz
+import pymupdf
 import pytest
 
 from public_datasets.evaluation.invoice_benchmark import evaluate_invoices, to_markdown
@@ -21,7 +21,7 @@ def root(tmp_path):
     cases = []
     for i, (category, printed, meta) in enumerate([("valid", "2026-01-02", False), ("field_inconsistencies", "2026-15-45", False),
                                                   ("metadata_anomalies", "2026-01-02", True)], start=1):
-        pdf = fitz.open()
+        pdf = pymupdf.open()
         pdf.new_page().insert_text((50, 60), f"TAX INVOICE\nInvoice ID: INV-{i}\nInvoice Date: {printed}\nCustomer: X\n"
                                              "GRAND TOTAL: INR 1,627.45")
         pdf.set_metadata({"creationDate": "D:20351231000000" if meta else "D:20261101000000"})

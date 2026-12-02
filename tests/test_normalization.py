@@ -15,7 +15,6 @@ from public_datasets.normalization.schema import (
     NormalizedBoundingBox,
     NormalizedSample,
     TextBlock,
-    DatasetSplit,
 )
 from schemas.common import DocumentType
 
