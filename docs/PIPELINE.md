@@ -97,7 +97,9 @@ A detector that crashed yields `unreadable`, never `missing`.
 | Declared elements | `required_<element>_not_detected`, `required_<element>_unreadable` |
 | Metadata | `metadata_review_indicator` |
 
-Weights: `config/risk_rules.py`. Each rule contributes once. The score ranks documents for review; it is not a fraud
+Weights: `config/risk_rules.py`. Each rule contributes once. Every inconsistency rule is worth at least 25
+points, the start of "moderate", so a single inconsistency never shows a "low" band while the report recommends review
+(enforced by tests). The score ranks documents for review; it is not a fraud
 probability and 0 does not mean authentic.
 
 ## Visual detection (`modules/visual_detection.py`)
@@ -108,15 +110,18 @@ Presence heuristics only: none of them establishes authenticity, issuer or signe
   dpi barcode bars are 2-3 px wide and their anti-aliased edges defeat a single pass. Formats with a checksum plus Code 39;
   ITF is excluded because it produced wrong payloads. Without `zxing-cpp` the earlier OpenCV path is used.
 - **Stamp:** a coloured outline (ring or box) that encloses other coloured marks. Printed coloured text, rules, bars and
-  logos are not stamps.
-- **Signature:** one connected, irregular, sparse stroke group larger than the page's text, after removing ruled lines.
+  logos are not stamps. The outline is searched twice: in the coloured ink alone, and with dark ink that touches
+  coloured ink counted as part of it. Where a black signature crosses a stamp, the overlap is very dark but still
+  saturated, and it would otherwise cut the ring open. A stamp found by both searches is reported once.
+- **Signature:** one connected, irregular, sparse stroke group larger than the page's text, after removing ruled lines
+  and, inside each stamp, only ink of that stamp's own colour. Strokes cut by removed rules or removed stamp ink are
+  rejoined at those places only, so a signature across a stamp stays one stroke.
 
 Open items for the module owner:
 
 1. The OpenCV fallback unpacks `detectAndDecode`'s `(text, points, straight)` result as `(success, text, points)`.
 2. Errors in the multi-QR OpenCV path are swallowed (`except (cv2.error, AttributeError): pass`).
 3. `scripts/generate_dataset.py` imports `barcode` (package `python-barcode`), which `requirements.txt` does not list.
-4. Excluding stamp regions from the signature search had no measurable effect in any test; it is unverified.
 
 ## Known limitations
 
@@ -125,12 +130,14 @@ Open items for the module owner:
   1 to 16 fields beyond 3 degrees). A tilted page costs two or three OCR passes. Perspective distortion (a page photographed
   at an angle, not just rotated) is not corrected.
 - PaddleOCR can miss an isolated single character, such as a lone quantity "1"; the cell is then left empty.
-- One inconsistency can score below the "moderate" band (a date mismatch is 20 points), so the band may read "low"
-  while the text recommends review. The weights are in `config/risk_rules.py`.
 - Tables: one item table with a header row naming description and amount. Several tables, header-less tables and tables
   spanning pages are not extracted. With several tax lines or extra charges the total is flagged, not verified.
-- A dark signature drawn across a stamp usually defeats both detectors (6 of 8 test positions): the stroke splits the
-  outline and merges with the stamp text.
+- Signatures drawn across stamps, on generated pages with blended inks: on the development set, stamps were found in 0.93
+  of crossing cases (before: 0.05) and signatures in 0.86 (before: 0.44). On a held-out set with other stamp shapes,
+  colours, signature styles and JPEG scans, the figures were 0.80 (before: 0.65) and 0.52 (before: 0.13). No new false
+  detections were found on any set, including the 300 invoices, the 12 benchmark documents and the FUNSD pages. A
+  signature in the stamp's own ink colour still hides the stamp, and coloured (not black) signatures across a stamp
+  are less reliable.
 - Stamps: broken rings, thin outlines and unframed text stamps are missed (held-out recall 0.44); black stamps are never
   found. Signatures on real scans: held-out false-positive rate 0.44 on a small hand-labelled sample.
 - Quantity x unit price differences are reported as processing messages. They do not yet contribute to the review
