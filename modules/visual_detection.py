@@ -146,6 +146,7 @@ def detect_qr(image):
         detector = cv2.QRCodeDetector()
 
         codes = []
+        multi_error = None
 
         # Multiple QR detection
         try:
@@ -171,8 +172,10 @@ def detect_qr(image):
                         "bounding_box": box
                     })
 
-        except (cv2.error, AttributeError):
+        except AttributeError:
             pass
+        except cv2.error as error:
+            multi_error = str(error)
 
         # Single QR fallback
         if not codes:
@@ -194,7 +197,7 @@ def detect_qr(image):
             if item["decoded"]
         ]
 
-        return {
+        result = {
             "detected": bool(codes),
             "decoded": bool(decoded_codes),
             "data": decoded_codes[0]["data"] if decoded_codes else "",
@@ -205,6 +208,9 @@ def detect_qr(image):
             ],
             "method": "OpenCV QRCodeDetector"
         }
+        if multi_error and not codes:
+            result["error"] = multi_error
+        return result
 
     except (ValueError, TypeError, cv2.error) as error:
 
