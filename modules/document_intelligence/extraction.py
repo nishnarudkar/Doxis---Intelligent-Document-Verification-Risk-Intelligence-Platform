@@ -9,8 +9,9 @@ from config.document_fields import DOCUMENT_FIELDS, FieldSpec, spec_for
 from config.settings import OLLAMA_TEXT_MODEL
 from schemas.common import DocumentType, EvidenceSpan
 from schemas.extraction import ExtractedField, ExtractionResult, PageExtraction
-from modules.document_intelligence.classification import classify_document
+from modules.document_intelligence.classification import DocumentScope, classify_document, document_scope
 from modules.document_intelligence.label_extraction import blank_fields, extract_by_labels, page_segments
+from modules.document_intelligence.table_extraction import extract_table_fields
 from modules.document_intelligence.local_llm import generate_json, LocalLLMError
 from utils.values import canonical_value, contains_text, field_key, parse_amount, parse_date
 
@@ -163,6 +164,18 @@ def build_extraction_result(*, filename: str, source_file_hash: str, page_result
             warnings.append(f"Structured extraction failed: {exc}")
 
     fields = extract_by_labels(pages, doc_type) if has_text else {}
+    if has_text and doc_type == DocumentType.INVOICE:
+        table, table_warnings = extract_table_fields(pages)
+        # Explicit "Label: value" pairs stay authoritative; the table adds what they cannot express.
+        for name, field in table.items():
+            if name == "line_items" or name not in fields:
+                fields[name] = field
+            elif field.needs_review:  # other charges make the labelled total uncertain too
+                fields[name] = fields[name].model_copy(update={"needs_review": True})
+        warnings.extend(table_warnings)
+    if has_text and document_scope(doc_type, pages) == DocumentScope.GENERIC_FORM:
+        warnings.append("This looks like a generic form. It is not one of the supported document types, so "
+                        "type-specific fields and checks do not apply.")
     blanks = blank_fields(pages, doc_type) if has_text else {}
     claimed = _claimed_amounts_and_dates(fields, doc_type)
     for name, field in llm.items():

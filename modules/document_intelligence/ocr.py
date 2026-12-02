@@ -6,6 +6,7 @@ The PaddleOCR 2.x API is targeted; pinning the major version avoids 3.x API chan
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 import numpy as np
@@ -13,6 +14,14 @@ import numpy as np
 from modules.document_intelligence.label_extraction import page_segments
 from modules.document_intelligence.preprocessing import preprocess_page
 from schemas.extraction import PageExtraction
+
+
+# Upright pages read at about 0.99 mean confidence, upside-down ones at about 0.7.
+ANGLE_RETRY_BELOW = 0.85
+
+
+def _mean_confidence(blocks: list[dict[str, Any]]) -> float:
+    return sum(b["confidence"] for b in blocks) / len(blocks) if blocks else 0.0
 
 
 @dataclass
@@ -30,6 +39,10 @@ class DocumentOCR:
         self.language = language
         self._paddle = None
         self._paddle_error: str | None = None
+        # PaddlePaddle's CPU kernels fail ("could not execute a primitive") when a model
+        # created on one thread is used from another, as Streamlit reruns do. All Paddle
+        # work therefore runs on this one thread, whichever thread calls extract().
+        self._paddle_thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="paddleocr")
 
     def _get_paddle(self):
         if self._paddle_error is not None:  # do not retry a failed import on every page
@@ -94,17 +107,29 @@ class DocumentOCR:
                                     "x2": float(x + w), "y2": float(y + h)}})
         return blocks
 
+    def _paddle_blocks(self, engine: Any, image: np.ndarray) -> list[dict[str, Any]]:
+        """Read without the 180-degree angle classifier first.
+
+        The classifier turns short crops upside down, which reads a lone "9" as "6"
+        with high confidence. It is used only when the first pass is unsure, as on
+        rotated pages, and the more confident reading is kept.
+        """
+        upright = self._parse_paddle_result(engine.ocr(image, cls=False))
+        if upright and _mean_confidence(upright) >= ANGLE_RETRY_BELOW:
+            return upright
+        turned = self._parse_paddle_result(engine.ocr(image, cls=True))
+        return max((upright, turned), key=lambda blocks: (_mean_confidence(blocks), len(blocks)))
+
     def extract(self, original_image: np.ndarray) -> OCRResult:
         processed, _ = preprocess_page(original_image)
         warnings: list[str] = []
         paddle_ran = False
         if self.prefer_paddle:
-            engine = self._get_paddle()
+            engine = self._paddle_thread.submit(self._get_paddle).result()
             if engine is not None:
                 try:
-                    raw = engine.ocr(original_image, cls=True)
+                    blocks = self._paddle_thread.submit(self._paddle_blocks, engine, original_image).result()
                     paddle_ran = True
-                    blocks = self._parse_paddle_result(raw)
                     if blocks:
                         return OCRResult(self._lines(blocks), blocks, "paddleocr", warnings)
                     warnings.append("PaddleOCR returned no text blocks.")

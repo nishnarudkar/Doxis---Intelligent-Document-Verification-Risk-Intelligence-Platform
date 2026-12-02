@@ -125,7 +125,7 @@ def read_labels(pages: list[PageExtraction], document_type: DocumentType | None 
         # Known labels are accepted without a colon: OCR drops colons easily. A bare word
         # such as "name" or "total" is too common for that.
         bare = {i for i, s in enumerate(segments)
-                if field_key(s.text) in known and len(s.text.split()) > 1}
+                if (k := field_key(s.text)) in known and "_" in k}
         split = [_split_label(s.text) for s in segments]
 
         def is_label(j: int) -> bool:
