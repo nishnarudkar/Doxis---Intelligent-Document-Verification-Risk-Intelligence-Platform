@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from modules.document_intelligence.ingestion import load_document
-from modules.document_intelligence.ocr import DocumentOCR, OCRResult
+from modules.document_intelligence.ocr import DocumentOCR, OCRResult, rotate_page
 from modules.document_intelligence.extraction import build_extraction_result
 
 
@@ -39,13 +39,24 @@ def run_document_intelligence(content: bytes, filename: str, *, dpi: int = 220,
                  "visible on the page."] if result else []))
         elif result is None:
             result = OCRResult("", [], "unavailable", ["The page has no text layer."])
+        preprocessing = ["grayscale", "mild_nl_means_denoising"] if result.engine == "tesseract" else []
+        if result.rotation:
+            # Turn the page itself, so that preview, visual checks and evidence boxes match the text.
+            page["image"] = rotate_page(page["image"], result.rotation)
+            if result.upside_down:
+                preprocessing.append("rotated_180")
+                result.warnings.append("The page was upside down and has been turned before reading.")
+            else:
+                preprocessing.append(f"deskewed_{result.rotation:+.1f}_degrees")
+                result.warnings.append(f"The page was tilted by {abs(result.rotation):.1f} degrees and has been "
+                                       "straightened before reading.")
         page_results.append({
             "page_number": page_number,
             "text": result.text,
             "text_blocks": result.blocks,
             "ocr_engine": result.engine,
             # Only Tesseract reads the preprocessed image; PaddleOCR reads the original.
-            "preprocessing_applied": ["grayscale", "mild_nl_means_denoising"] if result.engine == "tesseract" else [],
+            "preprocessing_applied": preprocessing,
         })
         warnings.extend(f"Page {page_number}: {warning}" for warning in result.warnings)
     extraction = build_extraction_result(

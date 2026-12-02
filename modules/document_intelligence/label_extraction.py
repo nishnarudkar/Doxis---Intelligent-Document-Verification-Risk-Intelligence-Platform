@@ -43,12 +43,22 @@ class LabelValue:
         return EvidenceSpan(page_number=s.page, text=s.text, bbox=s.bbox, source=s.source)
 
 
+# Two boxes are on one row when they overlap vertically by this share of the smaller one.
+# Centre-in-box tests break on slightly rotated photos, where a value sits higher or lower
+# than its label; boxes keep original-page coordinates, so the page is not deskewed.
+SAME_ROW_OVERLAP = 0.4
+
+
+def same_row(a: BoundingBox, b: BoundingBox) -> bool:
+    overlap = min(a.y2, b.y2) - max(a.y1, b.y1)
+    return overlap >= SAME_ROW_OVERLAP * min(a.y2 - a.y1, b.y2 - b.y1)
+
+
 def group_rows(blocks: list[Any], box=lambda b: b.bbox) -> list[list[Any]]:
     """Group blocks into visual rows, top to bottom and left to right."""
     rows: list[list[Any]] = []
     for block in sorted(blocks, key=lambda b: box(b).y1 + box(b).y2):
-        centre = (box(block).y1 + box(block).y2) / 2
-        if rows and box(rows[-1][0]).y1 <= centre <= box(rows[-1][0]).y2:
+        if rows and any(same_row(box(block), box(other)) for other in rows[-1]):
             rows[-1].append(block)
         else:
             rows.append([block])
@@ -98,15 +108,13 @@ def _neighbour(segments: list[Segment], i: int, taken: set[int], is_label) -> in
     if me.bbox is None:
         return i + 1 if i + 1 in free else None
     a, height = me.bbox, me.bbox.y2 - me.bbox.y1
-    centre = (a.y1 + a.y2) / 2
     boxed = [j for j in free if segments[j].bbox is not None]
-    right = [j for j in boxed if segments[j].bbox.y1 <= centre <= segments[j].bbox.y2
-             and segments[j].bbox.x1 >= a.x2 - height]
+    right = [j for j in boxed if same_row(a, segments[j].bbox) and segments[j].bbox.x1 >= a.x2 - height]
     if right:
         nearest = min(right, key=lambda j: segments[j].bbox.x1)
         # A label in between means the value belongs to that label.
         between = any(is_label(j) and s.bbox and s.page == me.page and j != i
-                      and s.bbox.y1 <= centre <= s.bbox.y2 and a.x2 <= s.bbox.x1 < segments[nearest].bbox.x1
+                      and same_row(a, s.bbox) and a.x2 <= s.bbox.x1 < segments[nearest].bbox.x1
                       for j, s in enumerate(segments))
         return None if between else nearest
     below = [j for j in boxed if a.y2 - height / 2 <= segments[j].bbox.y1 <= a.y2 + 1.5 * height
