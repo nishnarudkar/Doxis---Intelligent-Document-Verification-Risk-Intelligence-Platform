@@ -13,6 +13,7 @@ from pathlib import Path
 import streamlit as st
 
 from config.settings import MAX_PAGES, MAX_UPLOAD_MB, OLLAMA_TEXT_MODEL
+from modules.document_intelligence.classification import DocumentScope, document_scope
 from modules.document_intelligence.label_extraction import MIN_OCR_CONFIDENCE
 from modules.document_intelligence.ocr import DocumentOCR
 from modules.integration.analysis import INCONSISTENT, WARNING, Analysis, analyze_document, findings
@@ -36,9 +37,14 @@ def ocr_confidence(analysis: Analysis) -> float | None:
     return sum(scores) / len(scores) if scores else None
 
 
+def _item(item: dict) -> str:
+    detail = " x ".join(str(item[k]) for k in ("quantity", "unit_price") if item.get(k))
+    return f"{item.get('label')}: {detail + ' = ' if detail else ''}{item.get('value')}"
+
+
 def display_value(value) -> str:
     if isinstance(value, list):
-        return "; ".join(f"{i.get('label')}: {i.get('value')}" if isinstance(i, dict) else str(i) for i in value)
+        return "; ".join(_item(i) if isinstance(i, dict) else str(i) for i in value)
     return str(value)
 
 
@@ -47,7 +53,11 @@ def show_summary(analysis: Analysis) -> None:
     risk = report.verification.risk_assessment
     confidence = ocr_confidence(analysis)
     columns = st.columns(4)
-    columns[0].metric("Document type", label(report.extraction.document_type.value))
+    scope = document_scope(report.extraction.document_type, report.extraction.pages)
+    columns[0].metric("Document type", {DocumentScope.SUPPORTED: label(report.extraction.document_type.value),
+                                        DocumentScope.GENERIC_FORM: "Generic form"}.get(scope, "Unknown"))
+    if scope != DocumentScope.SUPPORTED:
+        st.warning("This is not one of the six supported document types. Only general checks were run.")
     columns[1].metric("Pages", report.extraction.page_count)
     columns[2].metric("OCR confidence", "N/A" if confidence is None else f"{confidence:.0%}")
     if risk:
