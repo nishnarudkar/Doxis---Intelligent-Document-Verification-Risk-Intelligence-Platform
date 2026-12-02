@@ -57,6 +57,35 @@ amount, then subtotal, tax, discount and total below. Values are copied as print
 "Label: value" pairs take precedence, and the LLM never replaces table values. Cells that cannot be attributed mark the
 table uncertain, which turns an arithmetic mismatch into `needs_review`.
 
+## Receipts
+
+Receipts are treated as invoices. Many have no title, so besides keywords ("cash bill", "official receipt",
+"receipt no") a receipt is recognised by its structure: a total followed by a money figure (decimals or grouping, or a
+whole number of 3 to 7 digits that is not a year; only money words such as "RM", "sales" or "incl. GST" in between)
+plus a till word (cash, change, card, rounding, GST, cashier, ...). "Bill No." and "date of receipt" alone do not
+count, because forms and legislation use them too.
+
+Receipts print "TOTAL   91,000" without a colon. A one-word amount label (total, subtotal, tax, discount) is accepted
+without a colon only when an amount stands to its right on the same row, and a one-word date label only when a date is
+beside or directly below it. Labels are compared without a currency marker ("Total (RM)") and with OCR's 1/l and 0/o
+swaps inside words undone ("Tota1"). A stray colon, or for amounts a lone currency code, between label and value is
+skipped. The payable total ("Total Sales Inclusive of GST", "Total Amt Payable") is preferred over the bare "Total" that
+also heads the GST summary table. Dates followed by a time ("15/01/2019 11:05AM", also with the space lost) are read,
+and so is a date glued to its label ("Date29/01/2018").
+
+Receipts usually print the sale date without a label. On an invoice with no labelled date, a line that holds nothing
+but a date (and time) is used (`extraction_method: "date_line"`), but only if the pages show exactly one distinct date;
+with several there is no telling which one is the invoice date, and the field stays empty.
+
+Measured with real PaddleOCR and label rules only, on 50 SROIE scans and 50 CORD photos (before -> after):
+recognised as invoice 54% -> 90% (SROIE) and 30% -> 80% (CORD); total correct 6% -> 50% with 2 wrong
+(SROIE) and 9% -> 64% with 2 wrong (CORD); date 2% -> 66% with 1 wrong (SROIE); subtotal 7% -> 63% (CORD). The
+invoice benchmark, the 12 benchmark documents and FUNSD are unchanged. Shop names and addresses carry no label and need
+the local model. Remaining date misses are mostly OCR damage ("05/01/201744751PM") and receipts not recognised.
+
+The public-dataset evaluator maps OCR boxes from a straightened page back onto the original image
+(`unrotate_box`), since annotations refer to the original. On SROIE this raised box F1 from 0.82 to 0.88.
+
 ## Supported, generic and unknown documents
 
 `document_scope()` returns `supported` (one of the six types), `generic_form` (at least five short "Label:" entries) or
@@ -121,7 +150,6 @@ Open items for the module owner:
 
 1. The OpenCV fallback unpacks `detectAndDecode`'s `(text, points, straight)` result as `(success, text, points)`.
 2. Errors in the multi-QR OpenCV path are swallowed (`except (cv2.error, AttributeError): pass`).
-3. `scripts/generate_dataset.py` imports `barcode` (package `python-barcode`), which `requirements.txt` does not list.
 
 ## Known limitations
 
