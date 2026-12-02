@@ -392,9 +392,9 @@ The risk score (`0–100`) ranks documents for human triage based on triggered v
 | `qr_data_mismatch` | 25 | High | QR payload contradicts extracted document fields |
 | `arithmetic_mismatch` | 25 | High | Invoice totals or marksheet totals fail arithmetic check |
 | `document_text_unreadable` | 25 | Medium | No readable text could be extracted from the document |
-| `cross_field_date_mismatch` | 20 | High | Inconsistent chronological ordering across document dates |
-| `invalid_date` | 20 | High | Unparseable or invalid calendar date in a date field |
-| `document_expired` | 20 | High | Document expiry/end date precedes the reference date |
+| `cross_field_date_mismatch` | 25 | High | Inconsistent chronological ordering across document dates |
+| `invalid_date` | 25 | High | Unparseable or invalid calendar date in a date field |
+| `document_expired` | 25 | High | Document expiry/end date precedes the reference date |
 | `required_field_missing` | 10 | Medium | Required field label printed without a value |
 | `required_qr_not_detected` / `required_qr_unreadable` | 10 | Medium | Expected QR code absent or detector failed |
 | `required_barcode_not_detected` / `required_barcode_unreadable` | 10 | Medium | Expected barcode absent or detector failed |

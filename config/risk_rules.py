@@ -9,18 +9,21 @@ RISK_THRESHOLDS = {
 
 # Illustrative weights only. A missing element should contribute only when
 # that element is required for the selected document type.
+# Every rule that reports an inconsistency (severity "high") is worth at least the lower
+# bound of "moderate", so that one inconsistency never shows a "low" band while the report
+# recommends review. tests/test_verification.py enforces this.
 RISK_RULES = {
     "required_field_missing": {"points": 10, "severity": "medium"},
     "critical_field_low_confidence": {"points": 10, "severity": "medium"},  # reserved; see field_needs_review
     "qr_data_mismatch": {"points": 25, "severity": "high"},
     "required_qr_unreadable": {"points": 10, "severity": "medium"},
-    "cross_field_date_mismatch": {"points": 20, "severity": "high"},
+    "cross_field_date_mismatch": {"points": 25, "severity": "high"},
     "metadata_review_indicator": {"points": 5, "severity": "low"},
     "required_stamp_not_detected": {"points": 10, "severity": "medium"},
     "required_signature_not_detected": {"points": 10, "severity": "medium"},
     "arithmetic_mismatch": {"points": 25, "severity": "high"},
-    "invalid_date": {"points": 20, "severity": "high"},
-    "document_expired": {"points": 20, "severity": "high"},
+    "invalid_date": {"points": 25, "severity": "high"},
+    "document_expired": {"points": 25, "severity": "high"},
     "document_text_unreadable": {"points": 25, "severity": "medium"},
     "required_qr_not_detected": {"points": 10, "severity": "medium"},
     "required_barcode_not_detected": {"points": 10, "severity": "medium"},
