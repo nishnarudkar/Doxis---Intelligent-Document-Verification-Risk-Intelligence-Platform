@@ -18,6 +18,7 @@ from typing import Any
 
 from config.document_fields import fields_for, spec_for
 from modules.document_intelligence.label_extraction import MIN_OCR_CONFIDENCE, blank_fields, read_labels
+from modules.document_intelligence.table_extraction import row_mismatch
 from modules.verification.detections import failed
 from schemas.common import CheckStatus, FindingSeverity
 from schemas.extraction import ExtractionResult
@@ -196,7 +197,35 @@ def check_arithmetic(extraction: ExtractionResult) -> list[VerificationCheck]:
             parts["discount"] = -abs(discount)
         if len(parts) > 1:  # one line item alone says nothing about the total
             checks.append(compare("Invoice total", parts, "total_amount", total))
+    checks.extend(_line_item_checks(extraction))
     return checks or [_check(rule, name, NA, "There are no itemised amounts and total to compare.")]
+
+
+def _line_item_checks(extraction: ExtractionResult) -> list[VerificationCheck]:
+    """Item rows whose printed quantity x unit price differs from their printed amount.
+
+    Only rows read from the table layout count; a language model never supplies these values.
+    """
+    field = extraction.extracted_fields.get("line_items")
+    if field is None or field.extraction_method != "table_layout" or not isinstance(field.value, list):
+        return []
+    out = []
+    for number, item in enumerate(field.value, start=1):
+        if not (wrong := row_mismatch(item)):
+            continue
+        quantity, price, amount = wrong
+        evidence = dict(label=item.get("label"), quantity=item.get("quantity"), unit_price=item.get("unit_price"),
+                        printed=item.get("value"), computed=str(quantity * price))
+        title = f"Line item {number}"
+        if field.needs_review:  # unattributed cells: a misread digit is the likelier cause
+            out.append(_check("arithmetic_mismatch", title, REVIEW,
+                              f"Quantity x unit price does not equal the printed amount in row {number}, but the "
+                              "table is uncertain; check the row against the image.", field.page_number, **evidence))
+        else:
+            out.append(_check("arithmetic_mismatch", title, MISMATCH,
+                              f"Quantity x unit price does not equal the printed amount in row {number}.",
+                              field.page_number, **evidence))
+    return out
 
 
 def check_expiry(extraction: ExtractionResult, today: date) -> list[VerificationCheck]:

@@ -238,14 +238,19 @@ def row_problems(items: list[dict[str, Any]]) -> list[str]:
 
     Uses only values read from the layout, never values proposed by a language model.
     """
-    out = []
-    for number, item in enumerate(items, start=1):
-        parts = [parse_amount(item.get(k)) for k in ("quantity", "unit_price", "value")]
-        if None in parts:
-            continue
-        quantity, price, amount = map(Decimal, parts)
-        # Unit prices are printed rounded, so the tolerance grows with the quantity.
-        if abs(quantity * price - amount) > Decimal("0.01") + abs(quantity) * Decimal("0.005"):
-            out.append(f"Line item {number}: quantity {item['quantity']} x unit price {item['unit_price']} does not equal "
-                       f"the printed amount {item['value']}.")
-    return out
+    return [f"Line item {number}: quantity {item['quantity']} x unit price {item['unit_price']} does not equal "
+            f"the printed amount {item['value']}." for number, item in enumerate(items, start=1) if row_mismatch(item)]
+
+
+def row_mismatch(item: Any) -> tuple[Decimal, Decimal, Decimal] | None:
+    """(quantity, unit price, amount) when quantity x unit price differs from the printed amount, else None."""
+    if not isinstance(item, dict):
+        return None
+    parts = [parse_amount(item.get(k)) for k in ("quantity", "unit_price", "value")]
+    if None in parts:
+        return None
+    quantity, price, amount = map(Decimal, parts)
+    # Unit prices are printed rounded, so the tolerance grows with the quantity.
+    if abs(quantity * price - amount) > Decimal("0.01") + abs(quantity) * Decimal("0.005"):
+        return quantity, price, amount
+    return None
