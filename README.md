@@ -1,554 +1,841 @@
-# Doxis — Intelligent Document Verification & Risk Intelligence Platform
+<div align="center">
 
-Doxis is a local-first document analysis platform built for structured extraction, visual verification, and explainable risk assessment across six document categories. It runs entirely on-premises: no cloud APIs, no external data transmission, no mandatory paid services.
+# 🛡️ DOXIS
 
----
+### Intelligent Document Verification & Risk Intelligence Platform
 
-## Table of Contents
+**Turning document processing into intelligent, explainable verification.**
 
-1. [What Doxis Does](#what-doxis-does)
-2. [Supported Document Types](#supported-document-types)
-3. [Architecture Overview](#architecture-overview)
-4. [Repository Structure](#repository-structure)
-5. [Quick Start](#quick-start)
-6. [Installation](#installation)
-7. [Running the Application](#running-the-application)
-8. [Module Reference](#module-reference)
-9. [Schemas and Contracts](#schemas-and-contracts)
-10. [Risk Scoring](#risk-scoring)
-11. [Public Dataset Evaluation](#public-dataset-evaluation)
-12. [Running Tests](#running-tests)
-13. [Configuration](#configuration)
-14. [Important Limitations](#important-limitations)
-15. [Licence and Ethics Notice](#licence-and-ethics-notice)
+*A local-first, AI-powered platform for document intelligence, visual verification, PDF forensics, and explainable risk assessment.*
 
----
+<br/>
 
-## What Doxis Does
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?logo=opencv&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-e92063)
+![Ollama](https://img.shields.io/badge/Ollama-Local%20LLM-black)
+![Tests](https://img.shields.io/badge/Tests-513%20Passed-success)
+![Deployment](https://img.shields.io/badge/Deployment-Local--First-blueviolet)
+![Human in the loop](https://img.shields.io/badge/Decision-Human--in--the--Loop-orange)
 
-Doxis accepts a PDF or image file and runs it through a multi-stage pipeline:
+<br/>
 
-1. **Ingestion** — renders PDF pages to images or loads image files directly; computes a SHA-256 file hash for chain-of-custody tracking.
-2. **Preprocessing** — applies conservative denoising and grayscale conversion to improve OCR reliability without destroying evidence.
-3. **OCR** — extracts text using PaddleOCR 2.x with automatic fallback to Tesseract when PaddleOCR is unavailable.
-4. **Classification** — identifies document type (invoice, certificate, rental agreement, etc.) using transparent keyword signals.
-5. **Structured Extraction** — optionally calls a local Ollama LLM to extract named fields with supporting evidence quotes. Evidence is verified against OCR output before acceptance.
-6. **Visual Detection** — detects QR codes, barcodes, coloured stamp-like marks, and handwritten signature-like marks in page images.
-7. **Forensic Analysis** — reads PDF metadata (creation date, producer, encryption status) for review indicators.
-8. **Consistency Checks** — applies configurable rule-based checks for required fields, date logic, and QR payload matching.
-9. **Risk Assessment** — aggregates check results into an explainable, point-based review-priority score with per-rule attribution.
-10. **Reporting** — produces a downloadable JSON report and a Streamlit dashboard view.
+[Overview](#-overview) •
+[Features](#-key-features) •
+[How It Works](#-how-it-works-step-by-step) •
+[System Design](#-system-design) •
+[Quick Start](#-quick-start) •
+[Dataset](#-synthetic-invoice-dataset) •
+[Limitations](#-important-limitations)
 
-Additionally, an optional public-dataset evaluation pipeline benchmarks the OCR, extraction, and classification components against six published research datasets.
+</div>
 
 ---
 
-## Supported Document Types
+## 📑 Table of Contents
 
-| Type | Example keyword signals |
-|------|-------------------------|
-| Invoice | invoice, bill to, subtotal, amount due, grand total |
-| Rental Agreement | rental agreement, lease agreement, monthly rent, tenant, landlord |
-| Certificate | certificate, certify that, awarded to |
-| Application Form | application form, applicant, application number, requested service |
-| Academic Marksheet | marksheet, statement of marks, marks obtained, semester, roll number |
-| Identity Document | identity card, passport, driving licence, date of expiry |
-
-The classifier returns a confidence estimate and flags ambiguous cases for review. Classification confidence is a signal, not a certainty.
+1. [Overview](#-overview)
+2. [Key Features](#-key-features)
+3. [Supported Document Categories](#-supported-document-categories)
+4. [How It Works (Step by Step)](#-how-it-works-step-by-step)
+5. [System Design](#-system-design)
+6. [Technology Stack](#-technology-stack)
+7. [Synthetic Invoice Dataset](#-synthetic-invoice-dataset)
+8. [Public Dataset Evaluation](#-public-dataset-evaluation-infrastructure)
+9. [Repository Structure](#-repository-structure)
+10. [Quick Start](#-quick-start)
+11. [Optional Integrations](#-optional-integrations)
+12. [Running Tests](#-running-tests)
+13. [Risk Assessment Methodology](#-risk-assessment-methodology)
+14. [Important Limitations](#-important-limitations)
+15. [Team & Contributions](#-team--contributions)
+16. [Development Workflow](#-development-workflow)
+17. [Roadmap](#-roadmap)
+18. [Licence & Ethical Use](#-licence--ethical-use)
 
 ---
 
-## Architecture Overview
+## 🔎 Overview
 
+**DOXIS (Document Verification and Risk Intelligence Platform)** is a modular, local-first system that automates and assists document verification.
+
+It processes PDFs and images through **two intelligence layers**:
+
+| Layer | What it does |
+| ----- | ------------ |
+| 🧠 **Document Intelligence** | Extracts text, classifies documents, identifies structured fields |
+| 🕵️ **Verification & Risk Intelligence** | Detects visual elements, checks consistency, analyses PDF metadata, produces explainable review-priority scores |
+
+DOXIS combines **OCR + computer vision + local LLM extraction + rule-based validation + forensic indicators** in one unified workflow.
+
+### ❌ The Problem
+
+Manual verification means inspecting, by eye:
+
+- Extracted document information
+- QR codes and barcodes
+- Stamps and signatures
+- Dates, amounts, and identifiers
+- PDF metadata and file properties
+- Mismatches between printed text and encoded data
+
+This is **slow, repetitive, and inconsistent**.
+
+### ✅ The Solution
+
+DOXIS gives reviewers one platform that:
+
+- Extracts structured information automatically
+- Identifies the document type
+- Detects QR codes, barcodes, stamp-like and signature-like marks
+- Cross-checks fields, dates, amounts, QR and barcode data
+- Flags unusual PDF metadata
+- Produces **explainable** risk assessments
+- Supports human review through an interactive dashboard
+
+> ⚠️ **Important:** DOXIS is a **decision-support system**. It does **not** certify a document as genuine or fraudulent. Its score represents **review priority, not fraud probability.**
+
+---
+
+## ✨ Key Features
+
+| Area | Feature | Description |
+| ---- | ------- | ----------- |
+| 📥 Ingestion | Document Ingestion | PDF/image upload, validation, page rendering, SHA-256 hashing |
+| 🔤 OCR | OCR Processing | PaddleOCR with Tesseract fallback |
+| 🏷️ Intelligence | Classification | Transparent keyword-based classification with confidence |
+| 🧾 Intelligence | Structured Extraction | Rules + optional local Ollama LLM |
+| 🔗 Intelligence | Evidence Validation | Extracted values checked against OCR evidence |
+| 🔳 Verification | QR Detection | Detect, decode, and inspect payloads |
+| 📊 Verification | Barcode Detection | Detect and decode barcodes |
+| 🟣 Verification | Stamp Detection | Heuristic detection of coloured stamp-like regions |
+| ✍️ Verification | Signature Detection | Heuristic detection of handwritten-mark candidates |
+| 🧬 Forensics | PDF Forensics | Metadata, dates, producer, encryption, file properties |
+| ⚖️ Validation | Consistency Validation | Cross-field, date, amount, QR, barcode checks |
+| 🎯 Risk | Risk Assessment | Rule-based, explainable review-priority scoring |
+| 👤 Review | Human Review | Review findings and record human review marks |
+| 📤 Output | Reporting | Structured JSON reports + Streamlit dashboard |
+| 🧪 Evaluation | Dataset Evaluation | Public-dataset adapters + synthetic benchmark |
+
+---
+
+## 📂 Supported Document Categories
+
+| Document Type | Example Information |
+| ------------- | ------------------- |
+| 🧾 Invoice | Invoice number, amount, subtotal, tax, date |
+| 🏠 Rental Agreement | Tenant, landlord, monthly rent, agreement dates |
+| 🎓 Certificate | Certificate number, recipient, issue date |
+| 📝 Application Form | Applicant details, application number, requested service |
+| 📚 Academic Marksheet | Roll number, semester, marks, total |
+| 🪪 Identity Document | Identity number, name, date of expiry |
+
+Classification uses transparent keyword signals and returns a confidence estimate. Ambiguous results can be flagged for review.
+
+---
+
+## 🚀 How It Works (Step by Step)
+
+```mermaid
+flowchart LR
+    S1["1️⃣ Ingest"] --> S2["2️⃣ Preprocess"]
+    S2 --> S3["3️⃣ OCR"]
+    S3 --> S4["4️⃣ Classify"]
+    S4 --> S5["5️⃣ Extract"]
+    S5 --> S6["6️⃣ Visual Detect"]
+    S6 --> S7["7️⃣ Verify & Score"]
+    S7 --> S8["8️⃣ Review"]
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        Streamlit Dashboard (app.py)                  │
-└────────────────────────────┬────────────────────────────────────────┘
-                             │
-          ┌──────────────────▼──────────────────┐
-          │   modules/document_intelligence/     │  Developer A
-          │                                      │
-          │  ingestion → preprocessing → OCR     │
-          │       → classification → extraction  │
-          └──────────────────┬──────────────────┘
-                             │  ExtractionResult (Pydantic)
-          ┌──────────────────▼──────────────────┐
-          │   modules/verification/              │  Developer B
-          │                                      │
-          │  QR/barcode detection                │
-          │  stamp/signature detection           │
-          │  PDF forensic metadata               │
-          │  cross-field consistency checks      │
-          │  risk assessment                     │
-          └──────────────────┬──────────────────┘
-                             │  VerificationResult (Pydantic)
-          ┌──────────────────▼──────────────────┐
-          │   schemas/report.py                  │
-          │   AnalysisReport (combined output)   │
-          └──────────────────────────────────────┘
-```
 
-The integration contract between modules is defined in [`docs/INTEGRATION_CONTRACT.md`](docs/INTEGRATION_CONTRACT.md). Both modules exchange validated Pydantic v2 models. The shared SHA-256 hash binds every result to the original file.
+### Step 1 — Ingest & Fingerprint
+Upload a PDF or image. DOXIS validates the file, renders PDF pages, and computes a **SHA-256 hash** that follows the document through the entire pipeline for traceability.
+
+### Step 2 — Preprocess
+Pages are converted to grayscale and conservatively denoised to prepare them for OCR without destroying detail.
+
+### Step 3 — OCR
+**PaddleOCR** extracts text blocks, bounding boxes, and confidence scores. If it is unavailable, **Tesseract** takes over automatically.
+
+### Step 4 — Classify
+Keyword signals decide the document category (invoice, certificate, marksheet, etc.) and produce a confidence value plus warnings for ambiguous cases.
+
+### Step 5 — Extract Structured Fields
+Rules and label/value extraction pull out named fields; invoice tables get dedicated handling. An **optional local Ollama LLM** can assist, and every extracted value is **validated against OCR evidence**.
+
+### Step 6 — Detect Visual Elements
+OpenCV and ZXing-C++ find and decode **QR codes and barcodes**, and heuristics locate **stamp-like** and **signature-like** regions, each with coordinates.
+
+### Step 7 — Verify, Analyse & Score
+- **Consistency checks:** missing fields, date logic, amount logic, QR-vs-printed data, barcode-vs-identifier
+- **PDF forensics:** creation/modification dates, creator/producer, page count, encryption
+- **Risk engine:** every finding adds a configured weight to the review-priority score, with explanation
+
+### Step 8 — Report & Human Review
+Everything is merged into one **Unified Analysis Report (JSON)** and shown in the Streamlit dashboard, where a human reviewer inspects findings and records the final decision.
 
 ---
 
-## Repository Structure
+## 🏗️ System Design
 
+### 1. Layered Architecture
+
+DOXIS is a modular, layered system. The two intelligence layers are independent and connected only through typed Pydantic contracts.
+
+```mermaid
+flowchart TB
+    subgraph PRESENTATION["🖥️ Presentation Layer"]
+        UI["Streamlit Dashboard"]
+        REVIEW["Human Review Workflow"]
+    end
+
+    subgraph ORCH["🔌 Integration & Orchestration Layer"]
+        INT["Analysis Orchestrator"]
+        SCHEMA["Pydantic v2 Data Contracts"]
+        REPORT["Unified Analysis Report"]
+    end
+
+    subgraph DI["🧠 Document Intelligence"]
+        ING["Ingestion"]
+        PRE["Preprocessing"]
+        OCR["OCR Engine"]
+        CLS["Classification"]
+        EXT["Structured Extraction"]
+        LLM["Local Ollama LLM"]
+    end
+
+    subgraph VR["🕵️ Verification & Risk Intelligence"]
+        VIS["Visual Detection"]
+        QR["QR / Barcode"]
+        MARK["Stamp / Signature"]
+        FOR["PDF Forensics"]
+        CON["Consistency Validation"]
+        RISK["Explainable Risk Engine"]
+    end
+
+    subgraph CFG["⚙️ Configuration"]
+        SET["settings.py"]
+        RULES["risk_rules.py"]
+        FIELDS["document_fields.py"]
+    end
+
+    UI --> INT
+    INT --> ING --> PRE --> OCR
+    OCR --> CLS
+    OCR --> EXT
+    EXT <--> LLM
+    EXT --> SCHEMA
+    ING --> SCHEMA
+    SCHEMA --> VIS
+    VIS --> QR
+    VIS --> MARK
+    SCHEMA --> FOR
+    QR --> CON
+    MARK --> CON
+    FOR --> CON
+    CON --> RISK
+    RISK --> REPORT
+    REPORT --> UI
+    UI --> REVIEW
+
+    RULES -.-> RISK
+    FIELDS -.-> EXT
+    SET -.-> OCR
+    SET -.-> LLM
 ```
+
+### 2. End-to-End Request Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Reviewer
+    participant UI as Streamlit UI
+    participant ORC as Orchestrator
+    participant DI as Document Intelligence
+    participant VR as Verification Engine
+    participant RK as Risk Engine
+
+    U->>UI: Upload PDF / Image
+    UI->>ORC: Submit file
+    ORC->>DI: Validate, hash, render pages
+    DI->>DI: Preprocess then OCR then Classify
+    DI->>DI: Extract fields with evidence validation
+    DI-->>ORC: ExtractionResult with SHA-256
+    ORC->>VR: Extracted fields and page images
+    VR->>VR: QR, barcode, stamp, signature detection
+    VR->>VR: PDF forensics
+    VR->>VR: Consistency validation
+    VR-->>RK: Findings
+    RK->>RK: Apply configured rules and weights
+    RK-->>ORC: Score, category, explanations
+    ORC-->>UI: Unified Analysis Report
+    UI-->>U: Findings and review priority
+    U->>UI: Record human review mark
+```
+
+### 3. Data Contracts (Typed Interfaces)
+
+Components never share internal state. They exchange validated Pydantic models:
+
+```mermaid
+flowchart LR
+    A["schemas/common.py<br/>shared types"] --> B["schemas/extraction.py<br/>fields, evidence, OCR"]
+    A --> C["schemas/verification.py<br/>detections, findings"]
+    B --> D["schemas/report.py<br/>UnifiedAnalysisReport"]
+    C --> D
+```
+
+| Contract | Produced by | Consumed by |
+| -------- | ----------- | ----------- |
+| Extraction result (fields + evidence + hash) | Document Intelligence | Verification Engine |
+| Verification result (detections + findings) | Verification Engine | Risk Engine |
+| Unified analysis report | Integration layer | Dashboard, JSON export |
+
+Full details: [`docs/INTEGRATION_CONTRACT.md`](docs/INTEGRATION_CONTRACT.md) and [`docs/PIPELINE.md`](docs/PIPELINE.md).
+
+### 4. Verification & Risk Engine Design
+
+```mermaid
+flowchart TD
+    subgraph SIGNALS["Signals"]
+        A["Missing required fields"]
+        B["Low-confidence critical fields"]
+        C["QR payload mismatch"]
+        D["QR / barcode unreadable"]
+        E["Date and amount inconsistency"]
+        F["Metadata review indicators"]
+        G["Stamp / signature not detected"]
+    end
+
+    A & B & C & D & E & F & G --> R["Rule Matcher<br/>config/risk_rules.py"]
+    R --> DD["Duplicate-contribution guard"]
+    DD --> SUM["Sum weights<br/>capped at 100"]
+    SUM --> CAT{"Score range"}
+    CAT -->|0 – 24| L["🟢 Low"]
+    CAT -->|25 – 49| M["🟡 Moderate"]
+    CAT -->|50 – 74| H["🟠 High"]
+    CAT -->|75 – 100| C2["🔴 Critical"]
+    SUM --> EXPL["Human-readable explanation<br/>with rule attribution"]
+```
+
+### 5. Graceful Degradation (Fallback Strategy)
+
+DOXIS is designed so that optional components never block the core pipeline.
+
+```mermaid
+flowchart LR
+    P["PaddleOCR"] -->|unavailable| T["Tesseract OCR"]
+    O["Ollama LLM extraction"] -->|server not running| R["Rule-based extraction"]
+    Z["ZXing-C++ decoder"] -.->|complements| CV["OpenCV decoder"]
+```
+
+| Component | Preferred | Fallback |
+| --------- | --------- | -------- |
+| OCR | PaddleOCR | Tesseract |
+| Field extraction | Rules + local LLM | Rules only |
+| QR / barcode decoding | ZXing-C++ | OpenCV-based decoding |
+
+### 6. Deployment View (Local-First)
+
+```mermaid
+flowchart LR
+    subgraph MACHINE["💻 User Machine — no mandatory cloud"]
+        B["Browser<br/>localhost:8501"] --> ST["Streamlit App"]
+        ST --> CORE["DOXIS Pipeline"]
+        CORE --> OCRL["PaddleOCR / Tesseract"]
+        CORE --> OLL["Ollama Server<br/>optional"]
+        CORE --> FS[("Local Files<br/>reports and data")]
+    end
+```
+
+### 7. Key Design Decisions
+
+| Principle | How DOXIS applies it |
+| --------- | -------------------- |
+| **Modularity** | Each module has one responsibility |
+| **Separation of concerns** | Extraction and verification are independent |
+| **Typed contracts** | Pydantic v2 models between all components |
+| **Traceability** | SHA-256 ties every result to the original file |
+| **Explainability** | Every finding carries rule attribution and explanation |
+| **Local-first** | Core processing runs without cloud services |
+| **Human-in-the-loop** | Final decisions always remain with a reviewer |
+| **Configurability** | Rules, weights, and thresholds live in `config/` |
+
+---
+
+## 🧰 Technology Stack
+
+| Category | Technologies |
+| -------- | ------------ |
+| Language | Python |
+| Dashboard | Streamlit |
+| Computer Vision | OpenCV |
+| QR / Barcode | ZXing-C++ |
+| OCR | PaddleOCR, Tesseract |
+| Local LLM | Ollama |
+| Data Validation | Pydantic v2 |
+| PDF Processing | PyMuPDF |
+| Image Processing | OpenCV, NumPy, Pillow |
+| Datasets | Hugging Face Datasets *(optional)* |
+| Testing | Pytest |
+| Version Control | Git, GitHub |
+
+---
+
+## 🧪 Synthetic Invoice Dataset
+
+DOXIS ships with a **controlled synthetic dataset** generated in Python, with no real personal or financial documents.
+
+### Statistics
+
+**Total documents: 300**
+
+| Category | Documents |
+| -------- | --------: |
+| ✅ Valid invoices | 80 |
+| QR missing / unreadable | 35 |
+| QR mismatch | 35 |
+| Barcode missing / unreadable | 25 |
+| Stamp missing / unclear | 30 |
+| Signature missing / unclear | 30 |
+| Metadata anomalies | 25 |
+| Field inconsistencies | 25 |
+| Multiple issues | 15 |
+| **Total** | **300** |
+
+### Generation Workflow
+
+```mermaid
+flowchart LR
+    A["Define scenarios"] --> B["Canonical fields"]
+    B --> C["Printed and QR fields"]
+    C --> D["Inject controlled anomalies"]
+    D --> E["Generate PDFs"]
+    E --> F["Ground-truth JSON"]
+    F --> G["SHA-256 hashes"]
+    G --> H["Dataset manifest"]
+    H --> I["Integrity validation"]
+```
+
+### Structure
+
+```text
+data/
+├── test_samples/
+│   ├── valid/
+│   ├── qr_missing/
+│   ├── qr_mismatch/
+│   ├── barcode_missing/
+│   ├── stamp_missing/
+│   ├── signature_missing/
+│   ├── metadata_anomalies/
+│   ├── field_inconsistencies/
+│   └── multiple_issues/
+├── ground_truth.json
+├── dataset_manifest.json
+├── generation_report.txt
+└── mock_extraction/
+    └── mock_extraction.json
+```
+
+### Ground Truth
+
+Every document has a record with: identifier, category, canonical values, printed values, QR values, expected detection flags, intentional issues, expected review indicators, and SHA-256 hash. Labels are kept **separate from the pipeline** for independent evaluation.
+
+### Integrity Results
+
+| Validation | Result |
+| ---------- | -----: |
+| Total records checked | 300 |
+| Missing files | 0 |
+| SHA-256 mismatches | 0 |
+| Integrity errors | 0 |
+
+> **Note:** Integrity validation confirms files match recorded hashes. It does **not** measure detection accuracy or real-world fraud detection.
+
+---
+
+## 📊 Public Dataset Evaluation Infrastructure
+
+An optional framework with adapters and utilities for six public datasets:
+
+| Dataset | Primary Task |
+| ------- | ------------ |
+| FUNSD | Form understanding, key-value extraction |
+| SROIE | Receipt OCR and information extraction |
+| CORD | Receipt semantic parsing |
+| MIDV-500 | Identity-document analysis |
+| EPHOIE | Exam-paper header extraction |
+| RVL-CDIP | Document classification |
+
+<details>
+<summary><strong>📏 Implemented metrics (click to expand)</strong></summary>
+
+**OCR:** Character Error Rate (CER), Word Error Rate (WER)
+
+**Field Extraction:** Exact Match, Normalised Exact Match, Precision, Recall, F1-score, Token F1
+
+**Classification:** Accuracy, Macro Precision, Macro Recall, Macro F1, Confusion Matrix
+
+**Bounding Box Detection:** IoU, Detection Precision, Detection Recall, Detection F1
+
+</details>
+
+The evaluation infrastructure is separate from the 300-document synthetic dataset. Having an adapter does **not** mean every dataset has been downloaded or evaluated. See [`public_datasets/README.md`](public_datasets/README.md).
+
+---
+
+## 🗂️ Repository Structure
+
+```text
 Doxis/
 │
-├── app.py                              # Streamlit entry point
-├── requirements.txt                    # Core dependencies
-├── requirements-ocr.txt                # Optional PaddleOCR dependency
+├── app.py                         # Streamlit entry point
+├── requirements.txt
+├── requirements-ocr.txt
 │
 ├── config/
-│   ├── settings.py                     # Paths, limits, model names
-│   └── risk_rules.py                   # Risk rule weights and thresholds
+│   ├── settings.py                # OCR, LLM, app settings
+│   ├── risk_rules.py              # Risk rules, weights, thresholds
+│   └── document_fields.py         # Per-document field definitions
 │
-├── schemas/
-│   ├── common.py                       # Shared types: DocumentType, BoundingBox, etc.
-│   ├── extraction.py                   # ExtractionResult contract
-│   ├── verification.py                 # VerificationResult contract
-│   └── report.py                       # AnalysisReport (combined output)
+├── schemas/                       # Pydantic data contracts
+│   ├── common.py
+│   ├── extraction.py
+│   ├── verification.py
+│   └── report.py
 │
 ├── modules/
-│   ├── document_intelligence/          # Developer A: ingestion → extraction
+│   ├── document_intelligence/
 │   │   ├── ingestion.py
 │   │   ├── preprocessing.py
-│   │   ├── ocr.py                      # PaddleOCR + Tesseract fallback
+│   │   ├── ocr.py
 │   │   ├── classification.py
-│   │   ├── extraction.py               # LLM-backed field extraction
-│   │   ├── local_llm.py                # Ollama client (stdlib only)
-│   │   └── pipeline.py                 # run_document_intelligence()
+│   │   ├── extraction.py
+│   │   ├── label_extraction.py
+│   │   ├── table_extraction.py
+│   │   ├── local_llm.py
+│   │   └── pipeline.py
 │   │
-│   ├── verification/                   # Developer B: visual + risk checks
-│   └── integration/                    # Orchestration layer
+│   ├── verification/
+│   │   ├── detections.py
+│   │   ├── engine.py
+│   │   ├── consistency.py
+│   │   ├── forensics.py
+│   │   └── risk.py
+│   │
+│   └── integration/
+│       ├── analysis.py
+│       └── reviews.py
 │
-├── public_datasets/                    # Optional evaluation pipeline
-│   ├── adapters/                       # One adapter per public dataset
-│   ├── normalization/                  # Shared schema and annotation normalizers
-│   ├── evaluation/                     # Metrics, runner, report generator
-│   └── config/datasets.yaml           # Dataset registry with licences
+├── public_datasets/
+│   ├── adapters/
+│   ├── normalization/
+│   ├── evaluation/
+│   └── config/
 │
 ├── scripts/
+│   ├── generate_dataset.py
+│   ├── evaluate_invoice_benchmark.py
+│   ├── evaluate_synthetic_benchmark.py
 │   ├── download_public_datasets.py
 │   ├── prepare_public_datasets.py
 │   └── evaluate_public_datasets.py
 │
-├── datasets/                           # Downloaded dataset data (git-ignored)
 ├── data/
-│   ├── uploads/                        # Runtime upload staging (git-ignored)
-│   └── processed/                      # Runtime processing cache (git-ignored)
-├── reports/                            # Generated reports (git-ignored)
-├── sample_documents/                   # Synthetic benchmark documents
-├── tests/                              # pytest test suite
+│   ├── test_samples/
+│   ├── ground_truth.json
+│   └── dataset_manifest.json
+│
+├── tests/
 └── docs/
-    └── INTEGRATION_CONTRACT.md
+    ├── INTEGRATION_CONTRACT.md
+    └── PIPELINE.md
 ```
 
 ---
 
-## Quick Start
+## ⚡ Quick Start
+
+> **Prerequisite:** Python 3.10+
+
+**Step 1 — Clone the repository**
 
 ```powershell
-# 1. Clone and enter the project
 git clone https://github.com/nishnarudkar/Doxis---Intelligent-Document-Verification-Risk-Intelligence-Platform.git
 cd Doxis---Intelligent-Document-Verification-Risk-Intelligence-Platform
+```
 
-# 2. Create and activate a virtual environment
-python -m venv .venv
-.venv\Scripts\Activate.ps1
+**Step 2 — Create a virtual environment**
 
-# 3. Install core dependencies
+```powershell
+python -m venv myenv
+.\myenv\Scripts\Activate.ps1
+```
+
+**Step 3 — Install dependencies**
+
+```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
-# 4. Run the Streamlit dashboard
+**Step 4 — Run the app**
+
+```powershell
 streamlit run app.py
 ```
 
-The app opens at `http://localhost:8501`. Upload any supported file (PDF, PNG, JPG, TIFF) to begin.
+**Step 5 — Open the dashboard**
+
+```text
+http://localhost:8501
+```
+
+Upload a supported PDF or image to begin analysis. 🎉
 
 ---
 
-## Installation
+## 🔌 Optional Integrations
 
-### Core dependencies
+The core app works without any of these.
 
-```powershell
-pip install -r requirements.txt
-```
+<details>
+<summary><strong>🔤 Tesseract OCR (fallback OCR)</strong></summary>
 
-| Package | Version | Purpose |
-|---------|---------|---------|
-| `streamlit` | ≥1.50 | Dashboard UI |
-| `pymupdf` | ≥1.24 | PDF rendering |
-| `opencv-python-headless` | ≥4.9 | Image processing and visual detection |
-| `numpy` | ≥1.26 | Array operations |
-| `Pillow` | ≥10.0 | Image loading |
-| `pytesseract` | ≥0.3.10 | Tesseract OCR wrapper |
-| `pydantic` | ≥2.6, <3.0 | Schema validation |
-| `pytest` | ≥8.0 | Test runner |
+Install separately and make sure the executable is on your system `PATH`.
 
-### Tesseract OCR (required for OCR fallback)
+Windows installer: <https://github.com/UB-Mannheim/tesseract/wiki>
 
-`pytesseract` is a Python wrapper only. The Tesseract executable must be installed separately.
+</details>
 
-**Windows:** Download the installer from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki) and add the installation directory to `PATH`.
+<details>
+<summary><strong>🐼 PaddleOCR (primary OCR)</strong></summary>
 
-**macOS:**
-```bash
-brew install tesseract
-```
-
-**Ubuntu/Debian:**
-```bash
-sudo apt install tesseract-ocr
-```
-
-Verify: `tesseract --version`
-
-### PaddleOCR (optional, recommended for accuracy)
-
-PaddleOCR requires a PaddlePaddle build that matches your Python version, operating system, and CUDA runtime. Install PaddlePaddle first following the [official installation guide](https://www.paddlepaddle.org.cn/en/install/quick), then:
+Install a PaddlePaddle build compatible with your OS and Python version first, then:
 
 ```powershell
 pip install -r requirements-ocr.txt
 ```
 
-> **Note:** Do not install a random CUDA wheel. A mismatched PaddlePaddle/CUDA build fails at import time. Use `use_gpu=False` until you have confirmed the installation. If PaddleOCR is unavailable, the pipeline automatically falls back to Tesseract.
+</details>
 
-### Ollama (optional, required for structured field extraction)
+<details>
+<summary><strong>🦙 Ollama (local LLM extraction)</strong></summary>
 
-The LLM extraction step calls a locally running [Ollama](https://ollama.com) server. Install Ollama, pull the model, and start the server:
+1. Install Ollama from <https://ollama.com>
+2. Pull the configured model:
 
-```bash
+```powershell
 ollama pull qwen2.5:7b
+```
+
+3. Start the server:
+
+```powershell
 ollama serve
 ```
 
-The model and server URL are configurable in `config/settings.py`. The pipeline runs with `use_llm=False` when Ollama is not available; OCR text and keyword classification remain functional.
+Model name and server URL are configurable in `config/settings.py`.
 
-### Optional dependencies for public dataset evaluation
+</details>
+
+---
+
+## ✅ Running Tests
 
 ```powershell
-# HuggingFace dataset downloads (SROIE, CORD, RVL-CDIP)
-pip install datasets
+python -m pytest -q
+```
+
+| Metric | Result |
+| ------ | -----: |
+| Tests passed | **513** |
+| Tests failed | 0 |
+| Execution time | 41.26 s |
+| Warnings | 296 |
+
+**Coverage areas:** ingestion and extraction, OCR and classification, visual detection, verification engine, risk assessment, PDF metadata analysis, public dataset adapters and metrics, synthetic benchmark, Streamlit integration.
+
+> Test results show **software test coverage**, not real-world verification accuracy.
+
+---
+
+## 🎯 Risk Assessment Methodology
+
+Each finding contributes to the review-priority score according to its configured rule.
+
+### Example Indicators
+
+| Finding | Example Contribution |
+| ------- | -------------------: |
+| Required field missing | +10 |
+| Critical field low confidence | +10 |
+| **QR data mismatch** | **+25** |
+| Required QR unreadable | +10 |
+| **Cross-field date mismatch** | **+20** |
+| Metadata review indicator | +5 |
+| Required stamp not detected | +10 |
+| Required signature not detected | +10 |
+
+Rules and weights live in `config/risk_rules.py`.
+
+### Risk Categories
+
+| Category | Score Range |
+| -------- | ----------: |
+| 🟢 Low | 0 – 24 |
+| 🟡 Moderate | 25 – 49 |
+| 🟠 High | 50 – 74 |
+| 🔴 Critical | 75 – 100 |
+
+The score is capped at 100 and represents **review priority**, not fraud probability, authenticity, or a legal determination.
+
+---
+
+## ⚠️ Important Limitations
+
+**OCR & Extraction**
+- Quality depends on resolution and scan quality; poor scans can give inaccurate text.
+- LLM extraction needs a locally running Ollama server.
+- Extracted values may need human review.
+
+**Visual Detection**
+- Stamp and signature detection are image-processing heuristics.
+- Presence detection does not authenticate a stamp or signature.
+- QR decoding does not verify issuer identity or cryptographic authenticity.
+- False positives and false negatives are possible.
+
+**PDF Forensics**
+- Metadata anomalies are review indicators, not proof of tampering.
+- PDF metadata can be missing or modified.
+
+**Risk Assessment**
+- Scores are rule-based review-priority indicators.
+- A score of zero does not establish authenticity.
+- A high score does not prove fraud.
+- Consequential decisions must involve human review.
+
+**Dataset Evaluation**
+- The 300-invoice dataset is synthetic.
+- Real-world performance needs independent labelled datasets.
+- Public dataset adapters do not imply every dataset was downloaded or evaluated.
+
+---
+
+## 👥 Team & Contributions
+
+Built collaboratively by two developers using separate modules and Git branches to minimise integration conflicts.
+
+| | Developer A — **Nishant** | Developer B — **Osama Shabih** |
+| - | ------------------------- | ------------------------------ |
+| **Focus** | 🧠 Document Intelligence | 🕵️ Verification & Risk Intelligence |
+| **Branch** | `feature/document-intelligence` | `feature/verification-engine` |
+| **Core work** | Ingestion, preprocessing, OCR, classification, extraction, local LLM | QR/barcode, stamp/signature, PDF forensics, consistency, risk engine, synthetic dataset |
+| **Modules** | `modules/document_intelligence/` | `modules/verification/`, `modules/visual_detection.py`, `config/risk_rules.py`, `schemas/verification.py`, `data/` |
+
+<details>
+<summary><strong>🧠 Developer A — Nishant: detailed contributions</strong></summary>
+
+1. **PDF & Image Ingestion** — loading, validation, PDF page rendering, SHA-256 preservation
+2. **Image Preprocessing** — grayscale conversion, conservative denoising, OCR preparation
+3. **OCR Integration** — PaddleOCR, Tesseract fallback, text blocks, bounding boxes, confidence
+4. **Local LLM Integration** — Ollama-based optional extraction, local models, evidence validation
+5. **Document Classification** — keyword-based, six categories, confidence and warnings
+6. **Structured Field Extraction** — named fields, label/value extraction, invoice tables, evidence preservation
+
+</details>
+
+<details>
+<summary><strong>🕵️ Developer B — Osama Shabih: detailed contributions</strong></summary>
+
+1. **QR Detection & Decoding** — ZXing-C++ + OpenCV, payloads, coordinates, comparison with extracted fields
+2. **Barcode Detection** — detection, decoding, values and geometry, identifier comparison
+3. **Stamp Detection** — heuristic coloured-region and outline detection, structured results
+4. **Signature Detection** — connected components, stroke characteristics, candidate regions
+5. **PDF Forensics** — SHA-256, file size, dates, creator/producer, page count, encryption, review indicators
+6. **Consistency Validation** — missing fields, date and amount checks, QR and barcode comparison, OCR confidence indicators
+7. **Explainable Risk Assessment** — configurable rules, contribution tracking, duplicate prevention, four categories, explanations
+8. **Synthetic Dataset** — 300 PDFs, controlled scenarios, ground truth, manifest, SHA-256 integrity
+
+GitHub: <https://github.com/osamashabih6960>
+
+</details>
+
+### 🤝 Shared Integration Work
+
+- Connecting document intelligence and verification components
+- Establishing Pydantic data contracts
+- Passing extracted fields into the verification engine
+- Preserving the original document hash
+- Combining findings into a unified report
+- Streamlit dashboard integration and human review workflow
+- End-to-end pipeline testing
+
+---
+
+## 🔄 Development Workflow
+
+```mermaid
+flowchart LR
+    A["Project foundation"] --> B["Parallel development"]
+    B --> C["document-intelligence branch"]
+    B --> D["verification-engine branch"]
+    C --> E["Independent testing"]
+    D --> E
+    E --> F["Integrate via shared schemas"]
+    F --> G["Dashboard integration"]
+    G --> H["Full test suite"]
+    H --> I["Pull request review"]
+    I --> J["Merge into main"]
 ```
 
 ---
 
-## Running the Application
+## 🗺️ Roadmap
 
-```powershell
-streamlit run app.py
-```
-
-The dashboard shows, for one PDF or image (up to 20 MB and 30 pages): findings split into inconsistencies and warnings
-with their evidence, the review priority and what contributed to it, extracted fields with evidence, text with OCR
-confidence, a page preview, and a form to mark the document for human review. The report can be downloaded as JSON.
-It never states that a document is authentic.
-
-### Using the pipeline programmatically
-
-```python
-from modules.document_intelligence.pipeline import run_document_intelligence
-
-with open("my_document.pdf", "rb") as fh:
-    content = fh.read()
-
-document, extraction = run_document_intelligence(
-    content=content,
-    filename="my_document.pdf",
-    use_paddle=True,
-    use_gpu=False,
-    use_llm=False,         # Set True if Ollama is running
-)
-
-print(extraction.document_type)
-print(extraction.extracted_fields)
-print(extraction.raw_text[:500])
-```
+- [ ] Evaluate on larger, independently labelled real-world datasets
+- [ ] Improved stamp and signature detection models
+- [ ] More robust tampering analysis
+- [ ] Advanced document classification
+- [ ] Multilingual document support
+- [ ] Detection precision / recall / F1 benchmarking
+- [ ] Document-specific verification rules
+- [ ] Enhanced human review and audit workflows
+- [ ] Performance optimisation for large documents
 
 ---
 
-## Module Reference
+## ⚖️ Licence & Ethical Use
 
-### `modules/document_intelligence/`
+DOXIS is intended for **academic, research, and development** purposes. Users must comply with the licences and usage restrictions of any public datasets they download or evaluate.
 
-| File | Responsibility |
-|------|---------------|
-| `ingestion.py` | Accepts bytes + filename; delegates to `document_processor.py`; returns `LoadedDocument` with page images and SHA-256 hash |
-| `preprocessing.py` | Grayscale conversion, mild NL-means denoising; conservative by design to preserve evidence |
-| `ocr.py` | `DocumentOCR` class; PaddleOCR 2.x primary, Tesseract fallback; returns `OCRResult` with text blocks and bounding boxes |
-| `classification.py` | Keyword-signal classifier; returns `DocumentType`, confidence, and warnings |
-| `extraction.py` | Calls Ollama via `local_llm.py`; validates evidence quotes against OCR text; sets `needs_review=True` on unverifiable evidence |
-| `label_extraction.py` | Label/value extraction without a model; copies values and their location from the page |
-| `table_extraction.py` | Invoice line items and totals from table layout |
-| `local_llm.py` | Minimal Ollama client using `urllib` only; raises `LocalLLMError` on connection failure |
-| `pipeline.py` | `run_document_intelligence()` — end-to-end orchestration from bytes to `ExtractionResult` |
+DOXIS must **not** be the sole basis for:
 
-### `modules/verification/`
+- ❌ Automatic rejection of applicants
+- ❌ Financial or legal decisions
+- ❌ Claims of document authenticity
+- ❌ Claims of signature identity
+- ❌ Consequential decisions without human review
 
-`engine.run_verification()` turns page images and an `ExtractionResult` into a `VerificationResult`: QR/barcode/stamp/
-signature presence, PDF metadata indicators, consistency checks and an explainable review priority.
-
-### `modules/integration/`
-
-`analysis.analyze_document()` runs everything and returns the unified `AnalysisReport`; `reviews.py` stores human review
-marks. See [docs/PIPELINE.md](docs/PIPELINE.md) for data flow, rules, statuses and known limitations.
-
-### `config/settings.py`
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `MAX_UPLOAD_MB` | 20 | Maximum file upload size |
-| `SUPPORTED_EXTENSIONS` | `.pdf .png .jpg .jpeg .tif .tiff` | Accepted file types |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama server address |
-| `OLLAMA_TEXT_MODEL` | `qwen2.5:7b` | Model used for structured extraction |
+The system is built to **assist** human reviewers, never replace them.
 
 ---
 
-## Schemas and Contracts
+## 🔗 Links
 
-All inter-module data flows through validated Pydantic v2 models. The contract is documented in [`docs/INTEGRATION_CONTRACT.md`](docs/INTEGRATION_CONTRACT.md).
-
-### Key models
-
-**`ExtractionResult`** (`schemas/extraction.py`)
-```python
-ExtractionResult(
-    filename="invoice.pdf",
-    source_file_hash="<sha256>",        # Binds result to original file
-    document_type=DocumentType.INVOICE,
-    page_count=2,
-    extracted_fields={
-        "invoice_number": ExtractedField(
-            value="INV-2024-001",
-            confidence=0.87,            # Model confidence, NOT authenticity
-            page_number=1,
-            evidence=[EvidenceSpan(text="INV-2024-001", page_number=1)],
-            needs_review=False,
-        )
-    },
-    raw_text="...",
-)
-```
-
-**`VerificationResult`** (`schemas/verification.py`)
-```python
-VerificationResult(
-    source_file_hash="<sha256>",
-    detections=[
-        DetectionResult(element="qr", detected=True, decoded_data="INV-2024-001", ...)
-    ],
-    checks=[
-        VerificationCheck(check_name="qr_id_match", status=CheckStatus.PASS, ...)
-    ],
-    risk_assessment=RiskAssessment(
-        score=12,
-        category="low",
-        is_fraud_probability=False,     # Always False — this is a heuristic score
-        explanation="...",
-    ),
-)
-```
-
-**Non-negotiable rules** (from the integration contract):
-- Both results carry the same SHA-256 hash of the original file.
-- Page numbers are 1-based. Bounding boxes use original-page pixel coordinates.
-- Confidence values are in `[0.0, 1.0]`. They are model estimates, not authenticity scores.
-- Missing data is explicit (`None` or `CheckStatus.MISSING`). Values are never fabricated.
-- Use `model.model_dump(mode="json")` to serialise between modules.
+- **Repository:** <https://github.com/nishnarudkar/Doxis---Intelligent-Document-Verification-Risk-Intelligence-Platform>
+- **Osama Shabih:** <https://github.com/osamashabih6960>
 
 ---
 
-## Risk Scoring
+<div align="center">
 
-The risk score is a **review-priority heuristic**, not a fraud probability. A score of 80 does not mean the document is fraudulent; it means the document has multiple indicators that warrant human review.
+**DOXIS — Making Document Verification More Structured, Explainable, and Efficient.**
 
-### Score bands
+*Built with Python, Computer Vision, OCR, Local LLMs, and Explainable Risk Intelligence.*
 
-| Band | Range | Interpretation |
-|------|-------|---------------|
-| Low | 0–24 | Few or no review indicators found |
-| Moderate | 25–49 | Some indicators present; review recommended |
-| High | 50–74 | Multiple indicators; escalate for review |
-| Critical | 75–100 | Many indicators; treat as high-priority review |
+⭐ If you find this project useful, consider giving it a star!
 
-### Contributing rules
-
-| Rule | Points | Severity |
-|------|--------|---------|
-| Required field missing | 10 | Medium |
-| Critical field low confidence | 10 | Medium |
-| QR data mismatch | 25 | High |
-| Required QR unreadable | 10 | Medium |
-| Cross-field date mismatch | 20 | High |
-| Metadata review indicator | 5 | Low |
-| Required stamp not detected | 10 | Medium |
-| Required signature not detected | 10 | Medium |
-
-Rules and weights are configurable in `config/risk_rules.py`. Missing visual elements only contribute when that element is required for the selected document type.
-
----
-
-## Public Dataset Evaluation
-
-An optional evaluation pipeline benchmarks Doxis against six published research datasets. Full documentation is in [`public_datasets/README.md`](public_datasets/README.md).
-
-### Supported datasets
-
-| Dataset | Document type | Ground truth available |
-|---------|--------------|----------------------|
-| FUNSD | Application form | OCR text, key-value pairs, bounding boxes |
-| SROIE | Receipt (invoice-like) | OCR text, 4 structured fields, bounding boxes |
-| CORD | Receipt (invoice-like) | OCR text, semantic fields, bounding boxes |
-| MIDV-500 | Identity document | Field values (positional names), document corners |
-| EPHOIE *(optional)* | Exam paper header | OCR text, header fields |
-| RVL-CDIP *(optional)* | Mixed document classification | Classification labels only |
-
-### Metrics implemented
-
-- **OCR:** Character Error Rate (CER), Word Error Rate (WER)
-- **Field extraction:** Exact Match, Normalised Exact Match, field-level Precision / Recall / F1, token F1
-- **Classification:** Accuracy, macro Precision / Recall / F1, confusion matrix
-- **Bounding boxes:** IoU, detection Precision / Recall / F1 at configurable threshold
-
-### Quick evaluation (no dataset download required)
-
-```powershell
-# Unit tests cover the pipeline without data; with FUNSD present, self-test it:
-python scripts/evaluate_public_datasets.py --datasets funsd --predictor echo
-
-# Synthetic benchmark (separate from public datasets)
-python scripts/evaluate_synthetic_benchmark.py --root path/to/doxis_benchmark_v1
-
-# Verification team's 300 synthetic invoices (directory that contains data/ground_truth.json)
-python scripts/evaluate_invoice_benchmark.py --root path/to/checkout
-```
-
-### Download and evaluate
-
-```powershell
-# Install optional dependencies first
-pip install "datasets>=2.19"
-
-# Download FUNSD (199 forms; non-commercial research use)
-python scripts/download_public_datasets.py --datasets funsd
-
-# Prepare the sample index
-python scripts/prepare_public_datasets.py --datasets funsd
-
-# Evaluate against the Doxis OCR pipeline
-python scripts/evaluate_public_datasets.py --datasets funsd --predictor doxis --max-samples 20
-```
-
-Reports are written to `reports/public_datasets/<dataset>/` in JSON, CSV, and Markdown formats.
-
----
-
-## Running Tests
-
-```powershell
-# Activate venv first
-.venv\Scripts\Activate.ps1
-
-# Run the full test suite
-python -m pytest tests/ -v
-```
-
-Expected output: **512 tests passing** (about 30 seconds; no OCR engine, model or network needed).
-
-| Test file | Coverage |
-|-----------|---------|
-| `tests/test_schemas.py` | Pydantic schema validation, BoundingBox constraints, contract shapes |
-| `tests/test_document_intelligence.py` | Classifier, extraction, ingestion validation |
-| `tests/test_dataset_adapters.py` | All six dataset adapters using temporary-directory fixtures |
-| `tests/test_normalization.py` | Text, date, amount, label normalisation functions |
-| `tests/test_public_dataset_pipeline.py` | Real layouts, downloader, predictors, runner, reports, scripts |
-| `tests/test_document_pipeline.py` | Ingestion, classification, OCR fallback, rule and LLM extraction, failures |
-| `tests/test_visual_detection.py` | QR, barcode, stamp and signature presence detectors |
-| `tests/test_table_extraction.py` | Invoice tables, row arithmetic, document scope |
-| `tests/test_verification.py` | Checks, metadata, risk, engine, unified report, review marks |
-| `tests/test_dashboard.py` | Streamlit dashboard |
-| `tests/test_invoice_benchmark.py` | 300-invoice evaluator |
-| `tests/test_synthetic_benchmark.py` | Synthetic benchmark evaluation |
-| `tests/test_evaluation.py` | CER/WER, extraction F1, classification metrics, IoU, evaluation runner, report writer |
-
-No test requires a live Ollama server, an internet connection, or a downloaded public dataset.
-
----
-
-## Configuration
-
-### `config/settings.py`
-
-```python
-MAX_UPLOAD_MB = 20
-SUPPORTED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"}
-OLLAMA_BASE_URL = "http://localhost:11434"
-OLLAMA_TEXT_MODEL = os.environ.get("DOXIS_OLLAMA_MODEL", "qwen2.5:7b")
-```
-
-Change `OLLAMA_TEXT_MODEL` to any model you have pulled locally. Larger models improve extraction quality at the cost of latency.
-
-### `config/risk_rules.py`
-
-Adjust `RISK_RULES` to change how much each finding contributes to the review-priority score. Adjust `RISK_THRESHOLDS` to change how the score maps to Low / Moderate / High / Critical.
-
-### `public_datasets/config/datasets.yaml`
-
-Controls which datasets are available to the downloader, their local storage paths, sample caps, and licence metadata. Each dataset is `enabled: false` by default and must be explicitly named on the command line to download.
-
----
-
-## Important Limitations
-
-**OCR and extraction quality**
-- OCR accuracy depends on image resolution and document condition. Low-quality scans may produce high error rates.
-- PaddleOCR 2.x is targeted; PaddleOCR 3.x changed the API and is not compatible without code changes.
-- Structured field extraction requires Ollama and a pulled model. Without Ollama, only raw OCR text is available.
-
-**Visual detection**
-- Stamp and signature detection are heuristic: they detect coloured blobs and handwritten-mark-like regions, not genuine stamps or authenticated signatures.
-- QR decoding does not verify the issuer, cryptographic authenticity, or destination URL trust.
-- False positives and false negatives are expected for visual checks.
-
-**Risk scoring**
-- The risk score is a review-priority heuristic. It is not a probability of fraud, an automated verification decision, or a legal opinion.
-- A score of 0 does not mean the document is authentic. A score of 100 does not mean it is fraudulent.
-- Do not use the score as the sole basis for any consequential decision.
-
-**Public dataset evaluation**
-- SROIE receipts are not general invoices. Performance on SROIE does not generalise to other invoice types.
-- EPHOIE contains Chinese exam paper headers, not full academic marksheets. The two are structurally different documents.
-- MIDV-500 uses academic template documents. Never substitute real personal identity documents.
-- RVL-CDIP provides classification labels only; it cannot be used for OCR or field extraction benchmarking.
-
----
-
-## Licence and Ethics Notice
-
-This project is released for academic and research use. When using public datasets in evaluations, comply with each dataset's licence:
-
-| Dataset | Licence |
-|---------|---------|
-| FUNSD | Non-commercial, research and educational use |
-| CORD | CC BY 4.0 |
-| SROIE | Hugging Face copy CC BY 4.0; ICDAR 2019 terms also apply |
-| MIDV-500 | Public domain / public copyright licences; see paper |
-| EPHOIE | Academic use only |
-| RVL-CDIP | IIT-CDIP academic use only |
-
-**Do not:**
-- Commit downloaded dataset files to this repository.
-- Use real personal identity documents in any test, benchmark, or demo.
-- Interpret Doxis risk scores as automated fraud verdicts.
-- Present stamp or signature detection results as proof of document authenticity.
-- Use this system for mass surveillance, automated rejection of individuals, or any application where an error causes serious harm without human review.
-
----
-
-## Citation
-
-If you use Doxis in academic work, cite the public datasets you use according to their respective papers (see [`public_datasets/README.md`](public_datasets/README.md) for full references).
+</div>
