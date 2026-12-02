@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from config.settings import OLLAMA_BASE_URL, OLLAMA_TEXT_MODEL
+from modules.document_intelligence.classification import document_scope
 from modules.document_intelligence.extraction import build_extraction_result
 from public_datasets.normalization.schema import NormalizedSample
 
@@ -100,6 +101,7 @@ def _extract(page: dict[str, Any], name: str, file_hash: str, use_llm: bool,
     return {
         "extracted_fields": {k: v.value for k, v in result.extracted_fields.items()},
         "classification_label": result.document_type.value,
+        "document_scope": document_scope(result.document_type, result.pages).value,
         "warnings": result.warnings,
     }
 
@@ -119,6 +121,8 @@ class OracleTextPredictor:
         text = sample.reference_text()
         if not text:
             raise SampleSkipped("no_ground_truth_text")
+        if sample.text_blocks:  # one block per line; a single joined line would hide the layout
+            text = "\n".join(b.text for b in sample.text_blocks)
         out = _extract({"page_number": 1, "text": text, "ocr_engine": "ground_truth"}, sample.sample_id,
                        hashlib.sha256(text.encode()).hexdigest(), self.use_llm, self.model)
         return {**_drop_unsupported(out, sample, self.use_llm), "engine": "ground-truth-text"}

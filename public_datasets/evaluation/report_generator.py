@@ -86,6 +86,9 @@ def _metric_rows(group: dict[str, Any]) -> list[tuple[str, Any, str]]:
                  if ocr[k] is not None]
     if ocr["value_recall"] is not None:
         rows.append(("ocr_value_recall", ocr["value_recall"], f"annotated values={ocr['value_targets']}"))
+    scope_total = sum(group["document_scope"].values())
+    rows += [(f"scope_{k}_rate", v / scope_total, f"{v} of {scope_total} generic forms")
+             for k, v in group["document_scope"].items()]
     cls = group["classification_metrics"]
     if cls["evaluated_count"]:
         rows.append(("classification_accuracy", cls["accuracy"], f"n={cls['evaluated_count']}"))

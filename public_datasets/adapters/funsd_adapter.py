@@ -173,5 +173,7 @@ class FUNSDAdapter(BaseAdapter):
                         "annotation_path": ann_path.relative_to(self.dataset_root).as_posix(),
                         "bbox_level": "line", "open_vocabulary_fields": True,
                         "ambiguous_fields": ambiguous,
+                        # Business forms of many kinds; not Doxis application forms.
+                        "document_scope": "generic_form",
                     },
                 )

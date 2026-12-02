@@ -70,6 +70,7 @@ class MetricGroup:
     classification: ClassificationMetricsSummary = field(default_factory=ClassificationMetricsSummary)
     bbox: BBoxMetricsSummary = field(default_factory=BBoxMetricsSummary)
     reordered: int = 0
+    scope: Counter = field(default_factory=Counter)
     value_targets: int = 0
     values_found: int = 0
     #: unsupported[metric][reason] = number of samples
@@ -123,7 +124,12 @@ class MetricGroup:
 
         # Classification
         truth = _doxis_class(sample.doxis_label())
-        if truth is None:
+        if sample.metadata.get("document_scope"):
+            # Generic forms are outside the six Doxis types: report how they are scoped instead.
+            self._unsupported("documents are outside the supported document types", "classification")
+            if pred.get("document_scope"):
+                self.scope[pred["document_scope"]] += 1
+        elif truth is None:
             self.classification.add(None, None)
             self._unsupported(_NO_GT, "classification")
         elif pred.get("classification_label") is None:
@@ -159,6 +165,7 @@ class MetricGroup:
                 "value_targets": self.value_targets,
                 "value_recall": round(self.values_found / self.value_targets, 4) if self.value_targets else None,
             },
+            "document_scope": dict(sorted(self.scope.items())),
             "extraction_metrics": self.extraction.to_dict(),
             "classification_metrics": self.classification.to_dict(),
             "bbox_metrics": self.bbox.to_dict(),
