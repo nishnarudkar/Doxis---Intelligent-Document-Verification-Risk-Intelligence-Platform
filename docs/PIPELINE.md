@@ -28,6 +28,26 @@ cannot be processed; every other failure is reported inside the result and does 
 - `ExtractedField.confidence` is the model's own estimate and is `None` for rules. OCR confidence stays on the text blocks.
 - Fields, labels and "required" flags per document type: `config/document_fields.py`.
 
+## OCR reading order
+
+PaddleOCR first reads a page without its 180-degree angle classifier, because the classifier turns short crops upside
+down and reads a lone "9" as "6" with high confidence. If the mean confidence is below 0.85 (upside-down pages read at
+about 0.7, upright ones at about 0.99) the page is read again with the classifier, and the more confident reading is kept.
+
+## Invoice tables
+
+`table_extraction.py` finds the header row and assigns cells to columns by position: description, quantity, unit price,
+amount, then subtotal, tax, discount and total below. Values are copied as printed and empty cells stay absent. Explicit
+"Label: value" pairs take precedence, and the LLM never replaces table values. Cells that cannot be attributed mark the
+table uncertain, which turns an arithmetic mismatch into `needs_review`.
+
+## Supported, generic and unknown documents
+
+`document_scope()` returns `supported` (one of the six types), `generic_form` (at least five short "Label:" entries) or
+`unknown`. It is not a document type and the schema is unchanged. A single keyword counts as a type only within the first
+200 characters. FUNSD contains general business forms, not Doxis application forms, so it is reported by scope and not
+scored against the six types.
+
 ## Verification statuses
 
 | Status | Meaning | Shown as |
@@ -55,19 +75,36 @@ A detector that crashed yields `unreadable`, never `missing`.
 Weights: `config/risk_rules.py`. Each rule contributes once. The score ranks documents for review; it is not a fraud
 probability and 0 does not mean authentic.
 
-## Proposals for `modules/visual_detection.py` (not applied; owner's decision)
+## Visual detection (`modules/visual_detection.py`)
 
-1. **Barcodes never decode.** `scripts/generate_dataset.py` prints Code128, but OpenCV's `BarcodeDetector` reads only
-   EAN/UPC: 0 of 275 readable barcodes were found. Use `zxing-cpp` or `pyzbar`, or print EAN-13.
-2. **Stamp detection is colour only.** It fires on red header text and on every page of the 12-document benchmark
-   (8 false positives). Suggestion: require a compact region of minimum size and reject text-shaped components.
-3. **Signature detection** counts printed underlines and wide words in the lower half (1 false positive).
-4. **Detector errors** in the multi-QR path are swallowed (`except (cv2.error, AttributeError): pass`); record them.
-5. `scripts/generate_dataset.py` imports `barcode` (package `python-barcode`), which `requirements.txt` does not list.
+Presence heuristics only: none of them establishes authenticity, issuer or signer identity.
+
+- **QR and barcodes:** `zxing-cpp`, reading the page as rendered and then with light Gaussian smoothing (0.8, 1.1). At 220
+  dpi barcode bars are 2-3 px wide and their anti-aliased edges defeat a single pass. Formats with a checksum plus Code 39;
+  ITF is excluded because it produced wrong payloads. Without `zxing-cpp` the earlier OpenCV path is used.
+- **Stamp:** a coloured outline (ring or box) that encloses other coloured marks. Printed coloured text, rules, bars and
+  logos are not stamps.
+- **Signature:** one connected, irregular, sparse stroke group larger than the page's text, after removing ruled lines.
+
+Open items for the module owner:
+
+1. The OpenCV fallback unpacks `detectAndDecode`'s `(text, points, straight)` result as `(success, text, points)`.
+2. Errors in the multi-QR OpenCV path are swallowed (`except (cv2.error, AttributeError): pass`).
+3. `scripts/generate_dataset.py` imports `barcode` (package `python-barcode`), which `requirements.txt` does not list.
+4. Excluding stamp regions from the signature search had no measurable effect in any test; it is unverified.
 
 ## Known limitations
 
-- Line items are read from "Label: amount" pairs. Table layouts are not parsed, so their arithmetic is not checked.
+- Tables: one item table with a header row naming description and amount. Several tables, header-less tables and tables
+  spanning pages are not extracted. With several tax lines or extra charges the total is flagged, not verified.
+- A dark signature drawn across a stamp usually defeats both detectors (6 of 8 test positions): the stroke splits the
+  outline and merges with the stamp text.
+- Stamps: broken rings, thin outlines and unframed text stamps are missed (held-out recall 0.44); black stamps are never
+  found. Signatures on real scans: held-out false-positive rate 0.44 on a small hand-labelled sample.
+- Quantity x unit price differences are reported as processing messages. They do not yet contribute to the review
+  priority, which would need a check in `modules/verification`.
+- The generic-form signal was set on FUNSD training pages only. There is no labelled non-form data, so its false-positive
+  rate is unknown.
 - Numeric dates are read day first. Text dates need English month names.
 - Labels are English and come from a fixed list; other wording needs the LLM or a new entry in the list.
 - PaddleOCR 2.x only. PaddleOCR and the 7B model together need roughly 8 GB of free memory.

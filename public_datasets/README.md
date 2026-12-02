@@ -378,15 +378,14 @@ Actual result of `--datasets funsd --predictor oracle-text` (199 forms, keyword 
 | Evaluated | 199 |
 | Skipped | 0 |
 
-| classification_accuracy | 0.0000 | n=199 |
+| scope_generic_form_rate | 0.5930 | 118 of 199 generic forms |
+| scope_unknown_rate | 0.4020 | 80 of 199 generic forms |
+| scope_supported_rate | 0.0050 | 1 of 199 generic forms |
 
-| true \ predicted | certificate | identity_document | other |
-| application | 2 | 2 | 195 |
-
-Unsupported: ocr_cer, ocr_wer, bbox, field_extraction (predictor does not produce this output)
+Unsupported: classification (documents are outside the supported document types), ocr_cer, ocr_wer, bbox, field_extraction
 ```
 
-FUNSD labels are assigned per dataset (every form is `application`), so this accuracy is only the recall of that class. Two runs with the same inputs have the same `content_sha256`.
+FUNSD holds general business forms, so it is reported by scope and not scored against the six Doxis types. Two runs with the same inputs have the same `content_sha256`.
 
 ---
 

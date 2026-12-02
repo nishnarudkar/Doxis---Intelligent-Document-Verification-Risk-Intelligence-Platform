@@ -283,6 +283,7 @@ print(extraction.raw_text[:500])
 | `classification.py` | Keyword-signal classifier; returns `DocumentType`, confidence, and warnings |
 | `extraction.py` | Calls Ollama via `local_llm.py`; validates evidence quotes against OCR text; sets `needs_review=True` on unverifiable evidence |
 | `label_extraction.py` | Label/value extraction without a model; copies values and their location from the page |
+| `table_extraction.py` | Invoice line items and totals from table layout |
 | `local_llm.py` | Minimal Ollama client using `urllib` only; raises `LocalLLMError` on connection failure |
 | `pipeline.py` | `run_document_intelligence()` — end-to-end orchestration from bytes to `ExtractionResult` |
 
@@ -456,7 +457,7 @@ Reports are written to `reports/public_datasets/<dataset>/` in JSON, CSV, and Ma
 python -m pytest tests/ -v
 ```
 
-Expected output: **438 tests passing** (about 30 seconds; no OCR engine, model or network needed).
+Expected output: **512 tests passing** (about 30 seconds; no OCR engine, model or network needed).
 
 | Test file | Coverage |
 |-----------|---------|
@@ -466,6 +467,8 @@ Expected output: **438 tests passing** (about 30 seconds; no OCR engine, model o
 | `tests/test_normalization.py` | Text, date, amount, label normalisation functions |
 | `tests/test_public_dataset_pipeline.py` | Real layouts, downloader, predictors, runner, reports, scripts |
 | `tests/test_document_pipeline.py` | Ingestion, classification, OCR fallback, rule and LLM extraction, failures |
+| `tests/test_visual_detection.py` | QR, barcode, stamp and signature presence detectors |
+| `tests/test_table_extraction.py` | Invoice tables, row arithmetic, document scope |
 | `tests/test_verification.py` | Checks, metadata, risk, engine, unified report, review marks |
 | `tests/test_dashboard.py` | Streamlit dashboard |
 | `tests/test_invoice_benchmark.py` | 300-invoice evaluator |
