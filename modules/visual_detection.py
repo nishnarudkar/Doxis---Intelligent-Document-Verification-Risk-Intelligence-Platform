@@ -1,6 +1,11 @@
 import cv2
 import numpy as np
 
+try:
+    import zxingcpp  # optional; OpenCV is used when it is not installed
+except ImportError:
+    zxingcpp = None
+
 
 # 1. IMAGE VALIDATION AND HELPER FUNCTIONS
  
@@ -64,6 +69,64 @@ def _get_bounding_box(points):
     }
 
 
+# 1b. CODE READING (zxing-cpp)
+
+def _read_codes(image, formats):
+    """
+    Decode codes with zxing-cpp: the page as rendered, then lightly smoothed.
+
+    Narrow bars are only 2-3 pixels wide at the pipeline resolution. Their
+    anti-aliased edges can defeat thresholding, which smoothing repairs, while
+    already blurred scans read better unsmoothed.
+    """
+
+    for sigma in (0, 0.8, 1.1):
+        attempt = cv2.GaussianBlur(image, (0, 0), sigma) if sigma else image
+        codes = []
+        for found in zxingcpp.read_barcodes(attempt, formats=formats):
+            corners = found.position
+            points = [
+                (c.x, c.y) for c in (
+                    corners.top_left, corners.top_right,
+                    corners.bottom_right, corners.bottom_left,
+                )
+            ]
+            codes.append({
+                "data": found.text,
+                "type": found.format.name,
+                "decoded": bool(found.text),
+                "bounding_box": _get_bounding_box(points),
+            })
+        if codes:
+            return codes
+    return []
+
+
+def _barcode_formats():
+    """
+    Linear formats with a checksum, plus Code 39.
+
+    ITF is left out: it has no checksum and reads short numbers out of other
+    barcodes. A wrong payload is worse than a missed one.
+    """
+
+    f = zxingcpp.BarcodeFormat
+    return f.Code128 | f.Code39 | f.Code93 | f.EAN13 | f.EAN8 | f.UPCA | f.UPCE
+
+
+def _code_result(codes, method):
+    decoded = [c for c in codes if c["decoded"]]
+    return {
+        "detected": bool(codes),
+        "decoded": bool(decoded),
+        "data": decoded[0]["data"] if decoded else "",
+        "count": len(codes),
+        "codes": codes,
+        "bounding_boxes": [c["bounding_box"] for c in codes],
+        "method": method,
+    }
+
+
 # 2. QR CODE DETECTION AND DECODING
  
 def detect_qr(image):
@@ -74,6 +137,12 @@ def detect_qr(image):
     try:
         image = _to_bgr(image)
 
+        if zxingcpp is not None:
+            codes = _read_codes(image, zxingcpp.BarcodeFormat.QRCode)
+            if codes:
+                return _code_result(codes, "zxing-cpp")
+
+        # OpenCV also reports codes that are present but cannot be decoded.
         detector = cv2.QRCodeDetector()
 
         codes = []
@@ -166,6 +235,10 @@ def detect_barcode(image):
 
     try:
         image = _to_bgr(image)
+
+        if zxingcpp is not None:
+            codes = _read_codes(image, _barcode_formats())
+            return _code_result(codes, "zxing-cpp")
 
         if not hasattr(cv2, "barcode_BarcodeDetector"):
             raise RuntimeError(
@@ -261,197 +334,129 @@ def detect_barcode(image):
 # 4. STAMP PRESENCE DETECTION
 
 
+_SIGNATURE_PARAMS = dict(top=.12, w=.045, h=1.6, asp=.7, dmin=.03, dmax=.42, stroke=.55, wander=.07, dom=.45)
+
+
+def _cc(mask):
+    n, lab, st, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+    return lab, st
+
+def _ink_mask(hsv):
+    """Saturated pixels of any ink hue (red, blue, violet, green); not black, grey or paper tint."""
+    return ((hsv[..., 1] >= 60) & (hsv[..., 2] >= 40)).astype(np.uint8)
+
+def _stamp_regions(im):
+    """A stamp is one connected coloured outline (ring/box) that encloses other coloured marks.
+    Printed coloured words are rows of separate small letters and enclose nothing."""
+    h, w = im.shape[:2]
+    m = cv2.morphologyEx(_ink_mask(cv2.cvtColor(im, cv2.COLOR_BGR2HSV)), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    lab, st = _cc(m); out = []
+    for i in range(1, len(st)):
+        x, y, bw, bh, area = st[i]
+        if min(bw, bh) < 0.012 * w or max(bw, bh) < 0.05 * w or bw > 0.5 * w or bh > 0.35 * h or max(bw, bh) > 8 * min(bw, bh):
+            continue
+        comp = (lab[y:y+bh, x:x+bw] == i).astype(np.uint8)
+        cs, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        c = max(cs, key=cv2.contourArea); inside = cv2.contourArea(c); rect = cv2.minAreaRect(c)
+        ra = max(1.0, rect[1][0] * rect[1][1])
+        if inside < 0.6 * ra or area > 0.65 * inside:  # outline of a filled shape, not a blob or a letter
+            continue
+        fill = np.zeros_like(comp); cv2.drawContours(fill, [c], -1, 1, -1)
+        roi = lab[y:y+bh, x:x+bw]
+        ids = np.unique(roi[(fill > 0) & (roi > 0) & (roi != i)])
+        marks = [j for j in ids if st[j][4] >= max(4, area / 2000)]
+        hollow = inside - area
+        if len(marks) >= 3 and hollow > 0.3 * inside:
+            out.append((int(x), int(y), int(bw), int(bh)))
+    return out
+
+def _lines(b, w):
+    k = max(25, w // 14)
+    return cv2.bitwise_or(cv2.morphologyEx(b, cv2.MORPH_OPEN, np.ones((1, k), np.uint8)), cv2.morphologyEx(b, cv2.MORPH_OPEN, np.ones((k, 1), np.uint8)))
+
+def _signature_regions(im, exclude=()):
+    """Connected strokes clearly larger than the page's text, sparse, and irregular."""
+    g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY); H, W = g.shape
+    s = 1000.0 / W; g = cv2.resize(g, None, fx=s, fy=s, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)
+    H, W = g.shape
+    b = (g < min(170, cv2.threshold(g, 0, 255, cv2.THRESH_OTSU)[0] + 20)).astype(np.uint8)
+    for x, y, bw, bh in exclude:
+        b[max(0, int(y*s)-3):int((y+bh)*s)+3, max(0, int(x*s)-3):int((x+bw)*s)+3] = 0
+    ln = cv2.dilate(_lines(b, W), np.ones((3, 3), np.uint8)); nb = b & ~ln & 1
+    raw = nb.copy()
+    # Rejoin strokes cut by removed rules, but only where a rule was removed.
+    nb = nb | (cv2.morphologyEx(nb, cv2.MORPH_CLOSE, np.ones((5, 3), np.uint8)) & (ln > 0))
+    nb = nb.astype(np.uint8)
+    lab, st = _cc(nb); hs = [a[3] for a in st[1:] if 6 <= a[3] <= 40 and 3 <= a[2] <= 60]
+    th = float(np.median(hs)) if hs else 14.0
+    out = []
+    for i in range(1, len(st)):
+        x, y, bw, bh, area = st[i]
+        if y + bh / 2 < _SIGNATURE_PARAMS['top'] * H or bw < _SIGNATURE_PARAMS['w'] * W or bh < _SIGNATURE_PARAMS['h'] * th or bw > .6 * W or bh > .2 * H or bw < _SIGNATURE_PARAMS['asp'] * bh: continue
+        if x < .03 * W or x + bw > .97 * W or y + bh > .985 * H: continue
+        comp = (lab[y:y+bh, x:x+bw] == i).astype(np.uint8)
+        sub = _cc(comp & raw[y:y+bh, x:x+bw])[1][1:]
+        # One connected stroke must dominate; glued-together printed letters do not have one.
+        if not len(sub) or max(q[2] for q in sub) < _SIGNATURE_PARAMS['dom'] * bw or max(q[3] for q in sub) < 1.3 * th: continue
+        d = area / (bw * bh)
+        if not _SIGNATURE_PARAMS['dmin'] <= d <= _SIGNATURE_PARAMS['dmax']: continue
+        dt = cv2.distanceTransform(np.pad(comp, 1), cv2.DIST_L2, 3)
+        stroke = 2 * float(np.percentile(dt[dt > 0], 90))
+        if stroke > _SIGNATURE_PARAMS['stroke'] * th: continue
+        cols = np.array([np.mean(np.flatnonzero(c)) for c in comp.T if c.any()])  # centre line
+        fit = cols - np.polyval(np.polyfit(np.arange(len(cols)), cols, 1), np.arange(len(cols)))
+        if np.std(fit) < _SIGNATURE_PARAMS['wander'] * bh: continue  # text and rules run straight
+        cs, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(cs, key=cv2.contourArea)
+        if cv2.contourArea(c) > .85 * bw * bh: continue  # frame
+        out.append((int(x/s), int(y/s), int(bw/s), int(bh/s)))
+    return out
+
 def detect_stamp_presence(image):
     """
-    Detect red or blue stamp-like coloured regions.
+    Detect stamp-like marks: a coloured outline enclosing coloured marks.
 
-    This is a colour-based heuristic, not stamp authentication.
+    Visual presence heuristic, not stamp authentication. Unframed, broken or
+    black stamps are missed.
     """
 
     try:
         image = _to_bgr(image)
-
-        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-
-        # Red colour ranges
-        red_lower_1 = np.array([0, 55, 55])
-        red_upper_1 = np.array([12, 255, 255])
-
-        red_lower_2 = np.array([165, 55, 55])
-        red_upper_2 = np.array([180, 255, 255])
-
-        # Blue colour range
-        blue_lower = np.array([90, 50, 50])
-        blue_upper = np.array([135, 255, 255])
-
-        red_mask_1 = cv2.inRange(
-            hsv, red_lower_1, red_upper_1
-        )
-
-        red_mask_2 = cv2.inRange(
-            hsv, red_lower_2, red_upper_2
-        )
-
-        blue_mask = cv2.inRange(
-            hsv, blue_lower, blue_upper
-        )
-
-        red_mask = cv2.bitwise_or(
-            red_mask_1, red_mask_2
-        )
-
-        combined_mask = cv2.bitwise_or(
-            red_mask, blue_mask
-        )
-
-        # Remove tiny isolated noise
-        kernel = np.ones((3, 3), np.uint8)
-
-        cleaned_mask = cv2.morphologyEx(
-            combined_mask,
-            cv2.MORPH_OPEN,
-            kernel
-        )
-
-        coloured_pixels = cv2.countNonZero(cleaned_mask)
-
-        total_pixels = cleaned_mask.size
-
-        ratio = coloured_pixels / total_pixels
-
-        contours, _ = cv2.findContours(
-            cleaned_mask,
-            cv2.RETR_EXTERNAL,
-            cv2.CHAIN_APPROX_SIMPLE
-        )
-
-        significant_regions = [
-            contour for contour in contours
-            if cv2.contourArea(contour) >= 30
-        ]
-
-        detected = (
-            ratio >= 0.0008
-            and len(significant_regions) > 0
-        )
-
+        regions = _stamp_regions(image)
+        ink = _ink_mask(cv2.cvtColor(image, cv2.COLOR_BGR2HSV))
         return {
-            "detected": bool(detected),
-            "coloured_ink_ratio": round(float(ratio), 6),
-            "region_count": len(significant_regions),
-            "method": "HSV red/blue colour heuristic"
+            "detected": bool(regions),
+            "coloured_ink_ratio": round(float(ink.mean()), 6),
+            "region_count": len(regions),
+            "candidates": [dict(zip(("x", "y", "width", "height"), r)) for r in regions],
+            "method": "Coloured outline geometry heuristic",
         }
 
     except (ValueError, TypeError, cv2.error) as error:
+        return {"detected": False, "coloured_ink_ratio": 0.0, "region_count": 0, "candidates": [],
+                "method": "Coloured outline geometry heuristic", "error": str(error)}
 
-        return {
-            "detected": False,
-            "coloured_ink_ratio": 0.0,
-            "region_count": 0,
-            "method": "HSV red/blue colour heuristic",
-            "error": str(error)
-        }
-
-
-
-# 5. SIGNATURE PRESENCE DETECTION
 
 def detect_signature_presence(image):
     """
-    Detect signature-like ink patterns in the lower page region.
+    Detect signature-like strokes: one connected, irregular, sparse stroke group
+    clearly larger than the printed text.
 
-    This does not verify the identity or authenticity of
-    the signature.
+    This does not verify the identity or authenticity of the signature.
     """
 
     try:
         image = _to_bgr(image)
-
-        gray = cv2.cvtColor(
-            image, cv2.COLOR_BGR2GRAY
-        )
-
-        height, width = gray.shape
-
-        # Inspect lower 50% of the document
-        offset_y = int(height * 0.50)
-        roi = gray[offset_y:, :]
-
-        if roi.size == 0:
-            raise ValueError("Signature region is empty")
-
-        # Convert dark ink to white foreground
-        _, threshold = cv2.threshold(
-            roi,
-            0,
-            255,
-            cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
-        )
-
-        ink_ratio = (
-            cv2.countNonZero(threshold) / threshold.size
-        )
-
-        contours, _ = cv2.findContours(
-            threshold,
-            cv2.RETR_EXTERNAL,
-            cv2.CHAIN_APPROX_SIMPLE
-        )
-
-        signature_candidates = []
-
-        for contour in contours:
-
-            x, y, box_width, box_height = (
-                cv2.boundingRect(contour)
-            )
-
-            aspect_ratio = (
-                box_width / max(box_height, 1)
-            )
-
-            area = cv2.contourArea(contour)
-
-            if (
-                box_width >= 35
-                and box_height >= 5
-                and aspect_ratio >= 2.0
-                and area >= 10
-            ):
-
-                signature_candidates.append({
-                    "x": int(x),
-                    "y": int(y + offset_y),
-                    "width": int(box_width),
-                    "height": int(box_height)
-                })
-
-        detected = (
-            ink_ratio > 0.001
-            and len(signature_candidates) > 0
-        )
-
+        regions = _signature_regions(image, _stamp_regions(image))
         return {
-            "detected": bool(detected),
-            "lower_region_ink_ratio": round(
-                float(ink_ratio), 6
-            ),
-            "candidate_count": len(signature_candidates),
-            "candidates": signature_candidates,
-            "method": "Lower-page ink and contour heuristic"
+            "detected": bool(regions),
+            "candidate_count": len(regions),
+            "candidates": [dict(zip(("x", "y", "width", "height"), r)) for r in regions],
+            "method": "Connected stroke geometry heuristic",
         }
 
     except (ValueError, TypeError, cv2.error) as error:
-
-        return {
-            "detected": False,
-            "lower_region_ink_ratio": 0.0,
-            "candidate_count": 0,
-            "candidates": [],
-            "method": "Lower-page ink and contour heuristic",
-            "error": str(error)
-        }
-
+        return {"detected": False, "candidate_count": 0, "candidates": [],
+                "method": "Connected stroke geometry heuristic", "error": str(error)}
 
 
 # 6. IMAGE QUALITY ANALYSIS
