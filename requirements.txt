@@ -5,6 +5,8 @@ numpy>=1.26
 Pillow>=10.0
 pytesseract>=0.3.10
 # Verification and Risk Intelligence
+# QR and barcode reading; visual_detection falls back to OpenCV without it
+zxing-cpp>=2.2
 pydantic>=2.7,<3.0
 pandas>=2.2
 # Testing

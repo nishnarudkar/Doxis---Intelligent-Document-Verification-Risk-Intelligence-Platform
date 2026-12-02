@@ -3,6 +3,10 @@
 # CUDA/runtime first (CPU or GPU), following PaddlePaddle's official install guide.
 # Then install PaddleOCR 2.x; this code targets the 2.x API.
 paddleocr>=2.7,<3.0
+# CPU engine tested with Python 3.12 on Windows. The models (16 MB) download on first use.
+paddlepaddle>=3.0,<3.1
+# PaddlePaddle imports setuptools, which Python 3.12 virtual environments do not include.
+setuptools<81
 
 # Tesseract fallback is already covered by pytesseract in requirements.txt,
 # but the native Tesseract executable must be installed separately.
