@@ -174,6 +174,4 @@ Presence heuristics only: none of them establishes authenticity, issuer or signe
 - Labels are English and come from a fixed list; other wording needs the LLM or a new entry in the list.
 - PaddleOCR 2.x only. PaddleOCR and the 7B model together need roughly 8 GB of free memory.
 - Image files carry no analysed metadata; scanned-page tampering is out of scope.
-- `modules/ocr_engine.py`, `validation_engine.py`, `risk_assessment.py` and `image_preprocessing.py` belong to the first
-  prototype and are no longer used by `app.py`. They are kept until the team agrees to remove them.
 - Human review marks are stored locally in `reports/reviews/` without user accounts.

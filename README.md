@@ -179,9 +179,7 @@ Doxis/
 │   │   └── reviews.py                      # Local JSON review-mark storage
 │   │
 │   ├── document_processor.py               # Low-level PDF/image loader used by ingestion
-│   ├── visual_detection.py                 # QR/barcode (zxing-cpp/OpenCV), stamp & signature detectors
-│   └── (image_preprocessing.py, ocr_engine.py, validation_engine.py, risk_assessment.py)
-│                                           # Legacy v1 prototype modules (unused by app.py)
+│   └── visual_detection.py                 # QR/barcode (zxing-cpp/OpenCV), stamp & signature detectors
 │
 ├── utils/
 │   └── values.py                           # Canonical amount, date, text & field-key parsing
