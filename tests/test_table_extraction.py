@@ -8,6 +8,7 @@ from modules.document_intelligence import extraction as ex
 from modules.document_intelligence.classification import DocumentScope, classify_document, document_scope
 from modules.document_intelligence.table_extraction import extract_table_fields, find_tables, row_problems
 from modules.verification.consistency import check_arithmetic
+from modules.verification.risk import assess_risk
 from public_datasets.evaluation.evaluation_runner import evaluate_dataset
 from public_datasets.evaluation.predictors import OracleTextPredictor
 from public_datasets.normalization.schema import NormalizedSample, TextBlock
@@ -141,6 +142,37 @@ def test_llm_cannot_replace_layout_amounts(monkeypatch):
     e = ex.build_extraction_result(filename="a", source_file_hash="a" * 64, page_results=[
         {"page_number": 1, "text": "TAX INVOICE\n" + "\n".join(b["text"] for b in blocks), "text_blocks": blocks, "ocr_engine": "paddleocr"}])
     assert len(e.extracted_fields["line_items"].value) == 2 and e.extracted_fields["total_amount"].value == "INR 35.40"
+
+
+def line_checks(e):
+    return [c for c in check_arithmetic(e) if c.check_name.startswith("Line item")]
+
+
+def test_wrong_row_is_an_inconsistency_with_its_numbers():
+    # The amounts add up to the printed subtotal and total, so only the row itself is wrong.
+    wrong = ("Bracket", "2", "INR 5.00", "INR 11.00")
+    e = extraction(HEAD, wrong, B, foot("Subtotal", "INR 31.00"), foot("Grand Total", "INR 31.00"))
+    (c,) = line_checks(e)
+    assert c.status == S.MISMATCH and c.rule_id == "arithmetic_mismatch" and c.check_name == "Line item 1"
+    assert c.evidence["computed"] == "10.00" and c.evidence["printed"] == "INR 11.00" and c.evidence["label"] == "Bracket"
+    risk = assess_risk(check_arithmetic(e))
+    assert risk.score == 25 and str(getattr(risk.category, "value", risk.category)) == "moderate"
+
+
+def test_correct_rows_give_no_line_item_check():
+    assert line_checks(extraction(HEAD, A, B, *TOTALS)) == []
+
+
+def test_uncertain_table_turns_a_wrong_row_into_review():
+    e = extraction(HEAD, ("Bracket", "2", "INR 5.00", "INR 11.00"), [(520, "INR 99.00")])
+    assert [c.status for c in line_checks(e)] == [S.NEEDS_REVIEW]
+
+
+def test_rows_not_read_from_the_layout_are_not_checked():
+    e = extraction(HEAD, ("Bracket", "2", "INR 5.00", "INR 11.00"))
+    items = e.extracted_fields["line_items"].model_copy(update={"extraction_method": "llm"})
+    e = e.model_copy(update={"extracted_fields": {**e.extracted_fields, "line_items": items}})
+    assert line_checks(e) == []
 
 
 def test_tables_only_apply_to_invoices():

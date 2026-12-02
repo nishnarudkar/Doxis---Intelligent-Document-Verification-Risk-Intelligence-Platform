@@ -86,6 +86,20 @@ def test_without_zxing_the_opencv_path_still_returns_the_same_keys(monkeypatch):
         assert {"detected", "decoded", "data", "count", "codes", "bounding_boxes", "method"} <= set(result)
 
 
+def test_opencv_multi_qr_error_is_recorded_when_fallback_finds_nothing(monkeypatch):
+    class BrokenMulti:
+        def detectAndDecodeMulti(self, image):
+            raise cv2.error("multi-qr failure")
+
+        def detectAndDecode(self, image):
+            return "", None, None
+
+    monkeypatch.setattr(vd, "zxingcpp", None)
+    monkeypatch.setattr(cv2, "QRCodeDetector", BrokenMulti)
+    result = vd.detect_qr(page())
+    assert result["detected"] is False and "multi-qr failure" in result["error"]
+
+
 @pytest.mark.parametrize("bad", [None, np.zeros((0, 0, 3), np.uint8), "not an image"])
 def test_invalid_input_is_reported_not_raised(bad):
     for detect in (vd.detect_qr, vd.detect_barcode, vd.detect_stamp_presence, vd.detect_signature_presence):
