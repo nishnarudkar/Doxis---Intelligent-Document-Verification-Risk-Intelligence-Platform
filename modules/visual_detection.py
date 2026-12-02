@@ -111,7 +111,16 @@ def _barcode_formats():
     """
 
     f = zxingcpp.BarcodeFormat
-    return f.Code128 | f.Code39 | f.Code93 | f.EAN13 | f.EAN8 | f.UPCA | f.UPCE
+    wanted = (f.Code128, f.Code39, f.Code93, f.EAN13, f.EAN8, f.UPCA, f.UPCE)
+    # zxing-cpp 3 takes a tuple and deprecates "|"; older versions need the combined flags.
+    try:
+        zxingcpp.read_barcodes(np.full((8, 8), 255, np.uint8), formats=wanted)
+        return wanted
+    except TypeError:
+        combined = wanted[0]
+        for fmt in wanted[1:]:
+            combined |= fmt
+        return combined
 
 
 def _code_result(codes, method):
