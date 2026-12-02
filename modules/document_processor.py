@@ -1,5 +1,5 @@
 from pathlib import Path
-import fitz
+import pymupdf
 import numpy as np
 import cv2
 from PIL import Image
@@ -19,7 +19,7 @@ def process_uploaded_document(uploaded_file, dpi=220):
     pages = []
 
     if suffix == ".pdf":
-        pdf = fitz.open(stream=raw, filetype="pdf")
+        pdf = pymupdf.open(stream=raw, filetype="pdf")
         if len(pdf) == 0:
             raise ValueError("The PDF contains no pages.")
         for page_index in range(len(pdf)):

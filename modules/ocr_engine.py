@@ -1,4 +1,3 @@
-import cv2
 from modules.image_preprocessing import preprocess_for_ocr
 
 def extract_text_from_image(image):

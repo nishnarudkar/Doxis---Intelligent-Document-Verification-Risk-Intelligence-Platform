@@ -6,7 +6,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 
-import fitz
+import pymupdf
 
 from schemas.verification import ForensicMetadata
 
@@ -31,7 +31,7 @@ def analyse_file(content: bytes, now: datetime) -> ForensicMetadata:
     if b"%PDF-" not in content[:1024]:
         return ForensicMetadata(**common)  # images: no document metadata is analysed
     try:
-        with fitz.open(stream=content, filetype="pdf") as pdf:
+        with pymupdf.open(stream=content, filetype="pdf") as pdf:
             meta = pdf.metadata or {}
             pages = len(pdf)
     except Exception as exc:  # MuPDF raises several types on damaged files

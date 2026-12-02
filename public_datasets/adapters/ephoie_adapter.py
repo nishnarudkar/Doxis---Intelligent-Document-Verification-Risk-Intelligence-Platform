@@ -29,7 +29,6 @@ to it. Unknown (e.g. numeric) labels are kept on the text block and never guesse
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import Iterator
 
 from public_datasets.adapters.base_adapter import BaseAdapter, DatasetNotFoundError

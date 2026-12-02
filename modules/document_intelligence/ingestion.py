@@ -8,7 +8,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
-import fitz
+import pymupdf
 from PIL import Image
 
 from modules.document_processor import process_uploaded_document
@@ -53,7 +53,7 @@ def _check_content(content: bytes, suffix: str, dpi: int) -> None:
         raise DocumentError(f"The file content is not a valid {suffix[1:].upper()} file.")
     try:
         if suffix == ".pdf":
-            with fitz.open(stream=content, filetype="pdf") as pdf:
+            with pymupdf.open(stream=content, filetype="pdf") as pdf:
                 if pdf.needs_pass:
                     raise DocumentError("The PDF is password protected. Remove the password and upload it again.")
                 count = len(pdf)
@@ -77,14 +77,14 @@ def _check_content(content: bytes, suffix: str, dpi: int) -> None:
 def _attach_text_layer(content: bytes, pages: list[dict[str, Any]], dpi: int) -> None:
     """Add the PDF's own text (if any) to each page, in rendered-pixel coordinates."""
     scale = dpi / 72
-    with fitz.open(stream=content, filetype="pdf") as pdf:
+    with pymupdf.open(stream=content, filetype="pdf") as pdf:
         for page, target in zip(pdf, pages):
             blocks = []
             for block in page.get_text("dict")["blocks"]:
                 for line in block.get("lines", []):
                     text = "".join(span["text"] for span in line["spans"]).strip()
                     if text:
-                        r = fitz.Rect(line["bbox"]) * page.rotation_matrix
+                        r = pymupdf.Rect(line["bbox"]) * page.rotation_matrix
                         blocks.append({"text": text, "confidence": None, "bbox": {
                             "x1": max(0.0, r.x0 * scale), "y1": max(0.0, r.y0 * scale),
                             "x2": max(0.0, r.x1 * scale), "y2": max(0.0, r.y1 * scale)}})

@@ -21,7 +21,7 @@ from io import StringIO
 from pathlib import Path
 from typing import Any, Callable
 
-import fitz
+import pymupdf
 
 from modules.document_intelligence.ingestion import DocumentError
 from modules.integration.analysis import Analysis, analyze_document
@@ -124,7 +124,7 @@ def required_elements(cases: list[Case]) -> dict[str, set[str]]:
 
 
 def pdf_text_layer(content: bytes) -> str:
-    with fitz.open(stream=content, filetype="pdf") as pdf:
+    with pymupdf.open(stream=content, filetype="pdf") as pdf:
         return "\n".join(page.get_text() for page in pdf)
 
 
