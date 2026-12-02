@@ -10,7 +10,7 @@ import fitz
 import numpy as np
 import pytest
 
-from config.risk_rules import RISK_RULES
+from config.risk_rules import RISK_RULES, RISK_THRESHOLDS
 from modules.document_intelligence.extraction import build_extraction_result
 from modules.document_intelligence.ocr import OCRResult
 from modules.integration import analysis, reviews
@@ -242,6 +242,45 @@ def finding(rule, status=S.MISMATCH):
     return VerificationCheck(check_name=rule, rule_id=rule, status=status, description="because")
 
 
+def test_inconsistency_rules_reach_the_moderate_band():
+    floor = RISK_THRESHOLDS["moderate"][0]
+    high = {rule: spec["points"] for rule, spec in RISK_RULES.items() if spec["severity"] == "high"}
+    assert high and all(points >= floor for points in high.values()), high
+
+
+INCONSISTENT_DOCUMENTS = {
+    "cross_field_date_mismatch": lambda: consistency.check_dates(
+        extraction("rental", "Start Date: 2028-12-01", "End Date: 2027-11-30")),
+    "invalid_date": lambda: consistency.check_dates(extraction("invoice", "Invoice Date: 2026-15-45")),
+    "document_expired": lambda: consistency.check_expiry(extraction("id", "Expiry Date: 2024-01-01"), TODAY),
+    "arithmetic_mismatch": lambda: consistency.check_arithmetic(
+        extraction("marks", "Maths: 78", "AI: 82", "Printed Total: 150")),
+    "qr_data_mismatch": lambda: consistency.check_qr_payload(
+        extraction("certificate", *CERT), [qr('{"name": "Riya Shah"}')]),
+}
+
+
+@pytest.mark.parametrize("rule", sorted(INCONSISTENT_DOCUMENTS))
+def test_one_inconsistency_is_never_shown_as_low(rule):
+    """The band and the recommendation must agree: an inconsistency recommends review."""
+    checks = INCONSISTENT_DOCUMENTS[rule]()
+    assert [c.rule_id for c in checks if c.status == S.MISMATCH] == [rule]
+    risk = assess_risk(checks)
+    assert risk.category != "low", (rule, risk.score)
+    assert analysis.recommend(VerificationResult(source_file_hash="a" * 64, checks=checks)).startswith(
+        "Review recommended")
+
+
+def test_all_inconsistency_rules_are_covered():
+    """A new rule that can report an inconsistency must be added above."""
+    import inspect
+    import re
+    source = inspect.getsource(consistency)
+    emitting = set(re.findall(r'_check\(\s*"([a-z_]+)"[^)]*?MISMATCH', source, re.S))
+    emitting |= {"cross_field_date_mismatch", "arithmetic_mismatch", "qr_data_mismatch"}  # passed via a variable
+    assert emitting == set(INCONSISTENT_DOCUMENTS)
+
+
 def test_every_emitted_rule_has_a_weight():
     import inspect
     import re
@@ -335,6 +374,57 @@ def test_recommendation_never_decides(checks, text):
     words = analysis.recommend(VerificationResult(source_file_hash="a" * 64, checks=checks))
     assert text in words and "not a decision about authenticity" in words
     assert "fraud" not in words and "genuine" not in words
+
+
+def check(rule, status, severity, page=None, name=None, description="because"):
+    return VerificationCheck(check_name=name or rule, rule_id=rule, status=status, severity=severity,
+                             description=description, page_number=page)
+
+
+def test_review_actions_follow_findings_in_order():
+    from schemas.common import FindingSeverity as F
+    checks = [check("field_needs_review", S.NEEDS_REVIEW, F.LOW, name="Uncertain fields"),
+              check("ocr_confidence_low", S.PASS, F.INFO),
+              check("required_field_missing", S.MISSING, F.MEDIUM, page=1, name="Required field: email"),
+              check("qr_data_mismatch", S.MISMATCH, F.HIGH, page=2, name="QR content"),
+              check("qr_data_mismatch", S.MISMATCH, F.HIGH, page=2, name="QR content")]  # same finding twice
+    assert analysis.review_actions(VerificationResult(source_file_hash="a" * 64, checks=checks)) == [
+        "Investigate: QR content (page 2) - compare the decoded QR data with the printed values and confirm with the issuer",
+        "Review: Required field: email (page 1) - obtain the missing information from the submitter",
+        "Review: Uncertain fields - compare the uncertain values with the page image"]
+
+
+def test_review_actions_for_unknown_rules_and_incomplete_checks():
+    from schemas.common import FindingSeverity as F
+    v = VerificationResult(source_file_hash="a" * 64, warnings=["Arithmetic checks could not be completed"], checks=[
+        check("required_stamp_not_detected", S.MISSING, F.MEDIUM, name="Expected stamp"),
+        check("from_the_future", S.NEEDS_REVIEW, F.LOW, name="New check", description="A new rule fired.")])
+    assert analysis.review_actions(v) == [
+        "Review: Expected stamp - check the page image for the expected element",
+        "Review: New check - A new rule fired.",
+        "Review: checks that could not be completed - see the processing messages."]
+
+
+def test_no_findings_means_no_actions():
+    assert analysis.review_actions(VerificationResult(source_file_hash="a" * 64)) == []
+
+
+def test_review_actions_never_decide():
+    from schemas.common import FindingSeverity as F
+    text = " ".join(analysis.review_actions(VerificationResult(source_file_hash="a" * 64, checks=[
+        check(rule, S.MISMATCH, F.HIGH) for rule in analysis._RULE_ACTIONS]))).lower()
+    for word in ("fraud", "fake", "forged", "genuine", "authentic"):
+        assert word not in text
+
+
+def test_report_schema_version_and_old_reports():
+    e = extraction("certificate", *CERT)
+    report = analysis.build_report(e, VerificationResult(source_file_hash="a" * 64))
+    assert report.schema_version == "1.1" and report.review_actions == []
+    old = report.model_dump(mode="json")
+    old.pop("review_actions")
+    old["schema_version"] = "1.0"
+    assert AnalysisReport.model_validate(old).review_actions == []  # reports saved before 1.1 still load
 
 
 class FakeOCR:

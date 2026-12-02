@@ -63,10 +63,11 @@ def test_document_views():
     at = run(LINES)
     assert [t.label for t in at.tabs] == ["Findings", "Review priority", "Fields", "Text", "Preview", "Human review"]
     metrics = {m.label: m.value for m in at.metric}
-    assert metrics["Document type"] == "Identity document" and metrics["Review priority"] == "25/100"
+    assert metrics["Document type"] == "Identity document" and metrics["Review priority"] == "30/100"
     assert metrics["OCR confidence"].endswith("%")
     text = everything(at)
     assert "expired on 2024-01-01" in text and "Review recommended" in text
+    assert "What to do" in text and "1. Investigate: Expiry date (page 1) - confirm whether an expired document" in text
     frames = [f.value.to_string() for f in at.dataframe]
     assert any("Document expired" in f for f in frames)         # risk contribution
     assert any("Document ID: D-1" in f for f in frames)         # low-confidence text / evidence
@@ -86,6 +87,43 @@ def test_clean_document_is_not_called_authentic():
     for claim in ("is authentic.", "is genuine", "verified as", "no fraud", "document is valid"):
         assert claim not in text.replace(denial, "")
     assert "not a decision about authenticity" in text
+
+
+def llm_down_page():
+    """Runs inside AppTest: the model was requested but Ollama is not reachable."""
+    import datetime
+
+    import app
+    from modules.document_intelligence import extraction
+    from modules.document_intelligence.local_llm import LocalLLMError
+    from modules.document_intelligence.ocr import OCRResult
+    from modules.integration.analysis import analyze_document
+    import streamlit as st
+
+    class FakeOCR:
+        def extract(self, image):
+            lines = ["INVOICE", "Invoice No: A-1"]
+            blocks = [{"text": t, "confidence": .9, "bbox": {"x1": 0, "y1": 30 * i, "x2": 200, "y2": 30 * i + 20}}
+                      for i, t in enumerate(lines)]
+            return OCRResult("\n".join(lines), blocks, "paddleocr", [])
+
+    def down(*args, **kwargs):
+        raise LocalLLMError("Cannot reach local Ollama at http://localhost:11434")
+    extraction.generate_json = down
+    app.show(analyze_document(st.session_state["content"], "doc.png", ocr=FakeOCR(), use_llm=True,
+                              today=datetime.date(2026, 12, 1)))
+
+
+def test_unreachable_model_is_shown_prominently():
+    at = AppTest.from_function(llm_down_page, default_timeout=60)
+    at.session_state["content"] = CONTENT
+    at.run()
+    assert not at.exception
+    assert any("local model was not used" in w.value for w in at.warning)
+
+
+def test_model_warning_is_absent_when_not_requested():
+    assert not any("local model was not used" in w.value for w in run(LINES).warning)
 
 
 def test_unreadable_document():

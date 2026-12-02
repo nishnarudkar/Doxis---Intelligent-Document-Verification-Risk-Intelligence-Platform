@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import io
+import math
 import json
 import urllib.error
 
+import cv2
 import fitz
 import numpy as np
 import pytest
@@ -174,7 +176,144 @@ def test_angle_classifier_is_not_used_on_confident_pages(monkeypatch):
 def test_unsure_pages_retry_with_the_classifier_and_keep_the_better_reading(monkeypatch, upright, turned, text):
     e = engine(None, monkeypatch)
     e._paddle = paddle = TwoPass(upright, turned)
-    assert e.extract(IMG).text == text and paddle.calls == [False, True]
+    result = e.extract(IMG)
+    assert result.text == text and not result.upside_down
+    # When the classifier helps, one more read checks whether the whole page is upside down.
+    assert paddle.calls == ([False, True, False] if text == turned[0][0] else [False, True])
+
+
+class Oriented:
+    """Paddle stand-in that reads a page well only in one orientation, judged by a marker pixel."""
+
+    def ocr(self, image, cls=True):
+        upright = image[0, 0, 0] == 0
+        if upright:
+            return [[[QUAD, ("Invoice No:", .98)], [[[x + 120, y] for x, y in QUAD], ("INV-1", .97)]]]
+        if cls:  # each line fixed, but the lines are in upside-down positions
+            return [[[[[x + 120, y] for x, y in QUAD], ("Invoice No:", .96)], [QUAD, ("INV-1", .95)]]]
+        return [[[QUAD, ("ON ƎƆIOΛNI", .55)]]]
+
+
+def page_image(upside_down):
+    image = np.full((60, 200, 3), 255, dtype=np.uint8)
+    corner = (-1, -1) if upside_down else (0, 0)
+    image[corner] = 0
+    return image
+
+
+def test_upside_down_page_is_read_turned():
+    e = DocumentOCR()
+    e._paddle = Oriented()
+    result = e.extract(page_image(upside_down=True))
+    assert result.upside_down and result.text == "Invoice No:\nINV-1"
+    upright = e.extract(page_image(upside_down=False))
+    assert not upright.upside_down and upright.text == "Invoice No:\nINV-1"
+
+
+def tilted_quads(degrees, n=5, length=300):
+    """Text-line outlines sloping down to the right by ``degrees`` (image y grows downwards)."""
+    dx, dy = length * math.cos(math.radians(degrees)), length * math.sin(math.radians(degrees))
+    return [[[[50, 40 * k], [50 + dx, 40 * k + dy], [50 + dx, 40 * k + dy + 20], [50, 40 * k + 20]], (f"line {k}", .97)]
+            for k in range(n)]
+
+
+@pytest.mark.parametrize("degrees", [0, 1.5, -3, 5, 12])
+def test_skew_is_estimated_from_line_outlines(degrees):
+    assert ocr.skew_degrees([tilted_quads(degrees)]) == pytest.approx(degrees, abs=.01)
+
+
+@pytest.mark.parametrize("quads", [tilted_quads(5, n=2), [q for d in (0, 30, -30, 60) for q in tilted_quads(d, n=2)],
+                                   tilted_quads(5, length=40), []])
+def test_unclear_skew_is_not_guessed(quads):
+    assert ocr.skew_degrees([quads]) is None
+
+
+def test_rotate_page_keeps_the_whole_page():
+    image = np.full((100, 300, 3), 255, np.uint8)
+    turned = ocr.rotate_page(image, 10)
+    assert turned.shape[0] > 100 and turned.shape[1] > 300  # corners are not cut off
+    assert (ocr.rotate_page(image, 180) == cv2.rotate(image, cv2.ROTATE_180)).all()
+
+
+def test_deskewing_levels_a_real_tilted_line():
+    """End-to-end sign check without PaddleOCR: tilt a bar, estimate, straighten, measure."""
+    page = np.full((600, 900, 3), 255, np.uint8)
+    cv2.rectangle(page, (100, 280), (800, 300), (0, 0, 0), -1)
+    tilted = ocr.rotate_page(page, -6)  # clockwise: the bar now slopes down to the right
+    (cx, cy), (w, h), angle = cv2.minAreaRect(cv2.findNonZero(255 - cv2.cvtColor(tilted, cv2.COLOR_BGR2GRAY)))
+    corners = sorted(cv2.boxPoints(((cx, cy), (w, h), angle)).tolist(), key=lambda p: p[0])
+    left, right = min(corners[:2], key=lambda p: p[1]), min(corners[2:], key=lambda p: p[1])
+    outline = [[left, right, right, left], ("bar", .99)]
+    skew = ocr.skew_degrees([[outline] * 3])
+    assert skew == pytest.approx(6, abs=.5)
+    straight = ocr.rotate_page(tilted, skew)
+    ys, xs = np.nonzero(255 - cv2.cvtColor(straight, cv2.COLOR_BGR2GRAY) > 128)
+    assert ys.max() - ys.min() < 30  # the bar is level again (20 px thick)
+
+
+class Tilted:
+    """Paddle stand-in: the page as given reads tilted; any turned canvas reads level."""
+
+    def __init__(self, degrees, straight_confidence=.97):
+        self.degrees, self.straight_confidence, self.shapes = degrees, straight_confidence, []
+
+    def ocr(self, image, cls=True):
+        self.shapes.append(image.shape)
+        if image.shape == IMG.shape:
+            return [tilted_quads(self.degrees)]
+        return [[[q, (text, self.straight_confidence)] for q, (text, _) in tilted_quads(0)]]
+
+
+@pytest.mark.parametrize("degrees,turned", [(5, True), (-8, True), (.5, False), (25, False)])
+def test_tilted_pages_are_straightened(degrees, turned):
+    e = DocumentOCR()
+    e._paddle = paddle = Tilted(degrees)
+    result = e.extract(IMG)
+    assert (result.rotation == pytest.approx(degrees)) if turned else result.rotation == 0
+    assert len(paddle.shapes) == (2 if turned else 1)
+
+
+class Understated(Tilted):
+    """The first straightening leaves 1 degree; the second, larger turn levels the page."""
+
+    def ocr(self, image, cls=True):
+        self.shapes.append(image.shape)
+        if image.shape == IMG.shape:
+            return [tilted_quads(self.degrees)]
+        level = len(self.shapes) > 2
+        return [[[q, (text, .97)] for q, (text, _) in tilted_quads(0 if level else 1.0)]]
+
+
+def test_remaining_tilt_is_corrected_once():
+    e = DocumentOCR()
+    e._paddle = paddle = Understated(9)
+    assert e.extract(IMG).rotation == pytest.approx(10) and len(paddle.shapes) == 3
+
+
+def test_worse_straightened_reading_is_not_used():
+    e = DocumentOCR()
+    e._paddle = Tilted(5, straight_confidence=.5)
+    assert e.extract(IMG).rotation == 0
+
+
+def test_pipeline_straightens_the_page_image_and_says_so():
+    content = cv2.imencode(".png", IMG)[1].tobytes()
+    o = DocumentOCR()
+    o._paddle = Tilted(5)
+    document, e = run_document_intelligence(content, "a.png", use_llm=False, ocr=o)
+    assert document.pages[0]["image"].shape[1] > IMG.shape[1]
+    assert e.pages[0].preprocessing_applied == ["deskewed_+5.0_degrees"]
+    assert any("tilted by 5.0 degrees" in w for w in e.warnings)
+
+
+def test_pipeline_turns_the_page_image_and_says_so():
+    content = cv2.imencode(".png", page_image(upside_down=True))[1].tobytes()
+    ocr = DocumentOCR()
+    ocr._paddle = Oriented()
+    document, e = run_document_intelligence(content, "a.png", use_llm=False, ocr=ocr)
+    assert document.pages[0]["image"][0, 0, 0] == 0  # now upright
+    assert e.pages[0].preprocessing_applied == ["rotated_180"] and any("upside down" in w for w in e.warnings)
+    assert e.extracted_fields["invoice_number"].value == "INV-1"
 
 
 def test_paddle_is_created_and_used_on_one_thread(monkeypatch):
