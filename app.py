@@ -19,7 +19,9 @@ from modules.document_intelligence.ocr import DocumentOCR
 from modules.integration.analysis import INCONSISTENT, WARNING, Analysis, analyze_document, findings
 from modules.integration.reviews import REVIEW_STATUSES, load_marks, save_mark
 
-SEVERITY_ICON = {"info": "⚪", "low": "🔵", "medium": "🟡", "high": "🟠", "critical": "🔴"}
+# Warnings that build_extraction_result adds when the local model fails.
+LLM_FAILURES = ("Cannot reach local Ollama", "Ollama returned", "Structured extraction failed")
+SEVERITY_ICON ={"info": "⚪", "low": "🔵", "medium": "🟡", "high": "🟠", "critical": "🔴"}
 
 
 @st.cache_resource(show_spinner="Loading the OCR engine…")
@@ -65,12 +67,18 @@ def show_summary(analysis: Analysis) -> None:
     if risk:
         st.text(f"Review priority band: {risk.category}")
     st.info(report.review_recommendation)
+    st.markdown("**What to do**")
+    st.text("\n".join(f"{n}. {action}" for n, action in enumerate(report.review_actions, start=1))
+            or "No additional action indicated by the configured checks.")
     engines = {p.ocr_engine for p in report.extraction.pages}
     if "pdf_text_layer" in engines:
         st.warning("OCR was not available. The text comes from the PDF text layer, which can differ from what is "
                    "visible on the page. Compare it with the preview.")
     if "unavailable" in engines:
         st.warning("Some pages could not be read: no OCR engine was available.")
+    if any(w.startswith(LLM_FAILURES) for w in report.extraction.warnings):
+        st.warning("The local model was not used: it could not be reached or gave no usable answer. "
+                   "Fields come from printed labels only.")
     st.caption("Review priority ranks documents for human review. It is not a fraud probability, and a low value "
                "does not mean that a document is authentic.")
 
