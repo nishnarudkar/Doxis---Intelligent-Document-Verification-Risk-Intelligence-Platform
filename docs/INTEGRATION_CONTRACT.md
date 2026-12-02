@@ -1,4 +1,4 @@
-# Doxis shared integration contract (v1.0)
+# Doxis shared integration contract (v1.1)
 
 This contract is the boundary between Developer A (document intelligence) and Developer B (verification intelligence).
 
@@ -19,6 +19,17 @@ Consume original page images plus the ExtractionResult (or its JSON representati
 - PDF metadata and file hash;
 - explicit verification checks with status, severity and evidence;
 - optional explainable risk assessment.
+
+## Integration layer: AnalysisReport
+
+`modules/integration/analysis.py` combines both results into `schemas.report.AnalysisReport` with:
+- `review_recommendation`: one overall sentence;
+- `review_actions` (added in schema version 1.1): one concrete step per finding, inconsistencies first, such as
+  "Investigate: QR content (page 1) - compare the decoded QR data with the printed values ...". The "Investigate" /
+  "Review" wording follows the verification team's `calculate_risk()` recommendations.
+
+Version 1.1 only adds `review_actions`, which defaults to an empty list, so reports saved as 1.0 still load. Because
+all schemas forbid unknown fields, a copy of the 1.0 schema would reject a 1.1 report: update both sides together.
 
 ## Non-negotiable rules
 

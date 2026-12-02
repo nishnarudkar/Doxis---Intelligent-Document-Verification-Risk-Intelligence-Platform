@@ -33,6 +33,22 @@ cannot be processed; every other failure is reported inside the result and does 
 PaddleOCR first reads a page without its 180-degree angle classifier, because the classifier turns short crops upside
 down and reads a lone "9" as "6" with high confidence. If the mean confidence is below 0.85 (upside-down pages read at
 about 0.7, upright ones at about 0.99) the page is read again with the classifier, and the more confident reading is kept.
+If the classifier reading wins, the page is read once more turned by 180 degrees. When that reading is confident too, the
+page image itself is turned (`preprocessing_applied: ["rotated_180"]`, plus a processing message), so that labels and
+values line up and the preview, visual checks and evidence boxes match the text.
+
+PaddlePaddle's CPU kernels fail ("could not execute a primitive") when a model created on one thread is used from
+another, as happens on every Streamlit rerun. `DocumentOCR` therefore runs all Paddle work on one dedicated thread.
+
+Tilted pages are straightened. The skew is the median slope of PaddleOCR's text-line outlines (lines of at least 60 px;
+only if the middle half of them agree within 2 degrees, so rotated stamps or sideways margin text do not count). Between
+1 and 20 degrees the page is turned by that angle and read again; if a tilt of 0.5 degrees or more remains (outlines
+understate strong tilts), it is turned once more from the original. The straightened image becomes the page image
+(`preprocessing_applied: ["deskewed_+5.0_degrees"]`, plus a processing message), so preview, visual checks and
+evidence boxes match the text. A straightened reading that is clearly less confident is not used.
+
+Labels and values count as one row when their boxes overlap vertically by at least 40% of the smaller box, which
+absorbs the tilt that remains after straightening.
 
 ## Invoice tables
 
@@ -47,6 +63,15 @@ table uncertain, which turns an arithmetic mismatch into `needs_review`.
 `unknown`. It is not a document type and the schema is unchanged. A single keyword counts as a type only within the first
 200 characters. FUNSD contains general business forms, not Doxis application forms, so it is reported by scope and not
 scored against the six types.
+
+## Review actions
+
+Every finding becomes one step in `AnalysisReport.review_actions`, shown in the dashboard under "What to do":
+inconsistencies first ("Investigate: ..."), then warnings ("Review: ..."), each with its page and a rule-specific next
+step (`_RULE_ACTIONS` in `modules/integration/analysis.py`; unknown rules fall back to the check's description).
+Repeated findings give one step, and checks that could not run add a step pointing to the processing messages. A
+document without findings has no actions. The wording follows the verification team's `calculate_risk()`
+recommendations; the steps never call a document genuine or fraudulent.
 
 ## Verification statuses
 
@@ -95,6 +120,13 @@ Open items for the module owner:
 
 ## Known limitations
 
+- Tilted photos are straightened between 1 and 20 degrees. On the 12 benchmark documents photographed at 0, +-2 to 3,
+  +-5, -8, +10 and -12 degrees, 59 to 61 of 71 fields were read at every tilt with no false "missing" warnings (before:
+  1 to 16 fields beyond 3 degrees). A tilted page costs two or three OCR passes. Perspective distortion (a page photographed
+  at an angle, not just rotated) is not corrected.
+- PaddleOCR can miss an isolated single character, such as a lone quantity "1"; the cell is then left empty.
+- One inconsistency can score below the "moderate" band (a date mismatch is 20 points), so the band may read "low"
+  while the text recommends review. The weights are in `config/risk_rules.py`.
 - Tables: one item table with a header row naming description and amount. Several tables, header-less tables and tables
   spanning pages are not extracted. With several tax lines or extra charges the total is flagged, not verified.
 - A dark signature drawn across a stamp usually defeats both detectors (6 of 8 test positions): the stroke splits the
