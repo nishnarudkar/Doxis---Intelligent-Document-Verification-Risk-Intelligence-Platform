@@ -34,12 +34,33 @@ def rotate_page(image: np.ndarray, degrees: float) -> np.ndarray:
     if degrees == 180:
         return cv2.rotate(image, cv2.ROTATE_180)
     h, w = image.shape[:2]
-    matrix = cv2.getRotationMatrix2D((w / 2, h / 2), degrees, 1.0)
+    matrix = _rotation_matrix(image.shape, degrees)
     cos, sin = abs(matrix[0, 0]), abs(matrix[0, 1])
     new_w, new_h = int(round(h * sin + w * cos)), int(round(h * cos + w * sin))
-    matrix[0, 2] += new_w / 2 - w / 2
-    matrix[1, 2] += new_h / 2 - h / 2
     return cv2.warpAffine(image, matrix, (new_w, new_h), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255))
+
+
+def _rotation_matrix(shape: tuple[int, ...], degrees: float) -> np.ndarray:
+    h, w = shape[:2]
+    matrix = cv2.getRotationMatrix2D((w / 2, h / 2), degrees, 1.0)
+    cos, sin = abs(matrix[0, 0]), abs(matrix[0, 1])
+    matrix[0, 2] += round(h * sin + w * cos) / 2 - w / 2
+    matrix[1, 2] += round(h * cos + w * sin) / 2 - h / 2
+    return matrix
+
+
+def unrotate_box(box: dict[str, float], degrees: float, original_shape: tuple[int, ...]) -> dict[str, float]:
+    """Map a box on a page turned by ``rotate_page`` back onto the original image (axis-aligned bounds)."""
+    if not degrees:
+        return dict(box)
+    if degrees == 180:
+        h, w = original_shape[:2]
+        return {"x1": w - box["x2"], "y1": h - box["y2"], "x2": w - box["x1"], "y2": h - box["y1"]}
+    inverse = cv2.invertAffineTransform(_rotation_matrix(original_shape, degrees))
+    corners = np.array([[box["x1"], box["y1"], 1], [box["x2"], box["y1"], 1],
+                        [box["x2"], box["y2"], 1], [box["x1"], box["y2"], 1]], dtype=float)
+    xs, ys = (corners @ inverse.T).T
+    return {"x1": float(xs.min()), "y1": float(ys.min()), "x2": float(xs.max()), "y2": float(ys.max())}
 
 
 def skew_degrees(result: Any) -> float | None:

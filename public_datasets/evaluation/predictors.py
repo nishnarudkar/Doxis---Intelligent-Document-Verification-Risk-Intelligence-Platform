@@ -145,6 +145,7 @@ class DoxisPredictor:
 
     def __call__(self, sample: NormalizedSample) -> dict[str, Any]:
         from modules.document_intelligence.ingestion import load_document
+        from modules.document_intelligence.ocr import unrotate_box
 
         if not sample.source_image_path:
             raise SampleSkipped("image_missing")
@@ -155,7 +156,8 @@ class DoxisPredictor:
             document = load_document(path.read_bytes(), path.name)
         except Exception as exc:  # Pillow/PyMuPDF raise many types for corrupt files
             raise SampleSkipped("image_unreadable", str(exc)) from exc
-        ocr = self.ocr.extract(document.pages[0]["image"])
+        image = document.pages[0]["image"]
+        ocr = self.ocr.extract(image)
         if ocr.engine == "unavailable":
             raise SampleSkipped("ocr_engine_unavailable", "; ".join(ocr.warnings))
         out = _extract({"page_number": 1, "text": ocr.text, "text_blocks": ocr.blocks, "ocr_engine": ocr.engine},
@@ -166,7 +168,10 @@ class DoxisPredictor:
             **out,
             "ocr_text": ocr.text,
             "text_blocks": ocr.blocks,
-            "bounding_boxes": [b["bbox"] for b in ocr.blocks if b.get("bbox")],
+            # OCR straightens tilted or upside-down pages and returns boxes on the turned page;
+            # the annotations refer to the original image.
+            "bounding_boxes": [unrotate_box(b["bbox"], ocr.rotation, image.shape) for b in ocr.blocks if b.get("bbox")],
+            "rotation": ocr.rotation,
             # PaddleOCR detects text lines; Doxis reads Tesseract output word by word.
             "bbox_level": {"paddleocr": "line", "tesseract": "word"}.get(ocr.engine),
             "engine": ocr.engine,
