@@ -252,7 +252,7 @@ def download_hf(cfg: DatasetConfig, root: Path, max_samples: int | None, splits:
             write_json(root / STATE_FILE, state)
     except ImportError as exc:
         raise DownloadError("The 'datasets' package is required for this dataset. "
-                            "Run: pip install \"datasets>=2.19\"") from exc
+                            "Run: pip install -r requirements-eval.txt") from exc
     except DownloadError:
         raise
     except Exception as exc:  # the HF stack raises many unrelated exception types

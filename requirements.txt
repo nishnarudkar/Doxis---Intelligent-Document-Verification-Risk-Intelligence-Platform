@@ -11,9 +11,6 @@ pydantic>=2.7,<3.0
 pandas>=2.2
 # Testing
 pytest>=8.0
-# QR code generation for testing
-qrcode[pil]>=7.4
 # Public dataset registry (required by evaluation scripts)
 pyyaml>=6.0
-# Optional: required for HuggingFace dataset downloads (SROIE, CORD, RVL-CDIP)
-# datasets>=2.19
+# Dataset downloads and the synthetic dataset generator: requirements-eval.txt

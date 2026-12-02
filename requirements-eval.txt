@@ -1,0 +1,10 @@
+# Optional tools for evaluation and test data; the app does not need them.
+#   pip install -r requirements-eval.txt
+
+# Downloads of the Hugging Face datasets (SROIE, CORD, RVL-CDIP):
+#   python scripts/download_public_datasets.py --datasets sroie cord
+datasets>=2.19
+
+# Code 128 barcodes in the synthetic invoice generator (scripts/generate_dataset.py).
+# QR codes there are made with OpenCV, which requirements.txt already includes.
+python-barcode>=0.15
