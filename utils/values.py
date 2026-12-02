@@ -101,6 +101,17 @@ def normalize_date(raw: Any, *, dayfirst: bool = True) -> str | None:
     if raw is None:
         return None
     text = normalize_text(str(raw))
+    if (iso := _iso_date(text, dayfirst)) is not None:
+        return iso
+    # A time printed after the date ("15/01/2019 11:05:16AM"). OCR may drop the space, so
+    # "20192:47" is tried as "2019" + "2:47" and as "201" + "92:47"; only a real date is kept.
+    for m in re.finditer(r"(?<=\d)(?=\s*\d{1,2}:\d{2}(:\d{2})?\s*([ap]\.?m\.?)?$)", text, flags=re.IGNORECASE):
+        if (iso := _iso_date(text[:m.start()].rstrip(), dayfirst)) is not None:
+            return iso
+    return None
+
+
+def _iso_date(text: str, dayfirst: bool) -> str | None:
     if m := re.fullmatch(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", text):
         year, month, day = m.groups()
     elif m := re.fullmatch(r"(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})", text):

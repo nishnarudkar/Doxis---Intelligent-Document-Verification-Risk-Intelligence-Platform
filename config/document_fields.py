@@ -36,8 +36,12 @@ DOCUMENT_FIELDS: dict[DocumentType, tuple[FieldSpec, ...]] = {
         _f("subtotal_amount", "amount", "subtotal", "sub total", required=False),
         _f("tax_amount", "amount", "tax", "gst", "vat", "tax amount", "total tax", required=False),
         _f("discount_amount", "amount", "discount", required=False),
+        # Receipts print the payable total under many names; specific ones come before the bare "total",
+        # which on receipts also heads the GST summary table.
         _f("total_amount", "amount", "total amount", "grand total", "amount due", "total due", "invoice total",
-           "total"),
+           "total amount payable", "total amt payable", "total payable", "amount payable", "total inclusive gst",
+           "total incl gst", "total amt incl gst", "total sales inclusive of gst", "total sales inclusive gst",
+           "total inclusive of gst", "total including tax", "total incl tax", "total"),
         _f("currency", "text", "currency", required=False),
     ),
     DocumentType.CERTIFICATE: (
