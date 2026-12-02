@@ -345,11 +345,42 @@ def _ink_mask(hsv):
     """Saturated pixels of any ink hue (red, blue, violet, green); not black, grey or paper tint."""
     return ((hsv[..., 1] >= 60) & (hsv[..., 2] >= 40)).astype(np.uint8)
 
+def _stamp_masks(hsv):
+    """Coloured ink alone, and coloured ink with dark ink that crosses it counted as part of it.
+
+    A signature drawn across a stamp cuts the coloured outline into pieces; where dark
+    ink lies on or right next to coloured ink, it bridges the cut so the outline closes.
+    The bridged mask can also glue a stamp to nearby black text, so both are searched.
+    """
+    colour = _ink_mask(hsv)
+    close = lambda m: cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    # Any dark ink: where black crosses coloured ink the mix is very dark but still saturated.
+    dark = (hsv[..., 2] < 110).astype(np.uint8)
+    near = cv2.dilate(colour, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    return (close(colour), close(colour | (dark & near))), colour
+
+
 def _stamp_regions(im):
     """A stamp is one connected coloured outline (ring/box) that encloses other coloured marks.
     Printed coloured words are rows of separate small letters and enclose nothing."""
+    return [box for box, _ in _stamps(im)]
+
+
+def _stamps(im):
+    """[(box, hue)] of stamp outlines; hue is the stamp ink's median OpenCV hue (0-179)."""
     h, w = im.shape[:2]
-    m = cv2.morphologyEx(_ink_mask(cv2.cvtColor(im, cv2.COLOR_BGR2HSV)), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+    masks, colour = _stamp_masks(hsv)
+    out = []
+    for m in masks:
+        for box, hue in _outlines(m, colour, hsv, w, h):
+            x, y, bw, bh = box  # the same stamp found in both masks is kept once
+            if not any(x < a + c and a < x + bw and y < b + d and b < y + bh for (a, b, c, d), _ in out):
+                out.append((box, hue))
+    return out
+
+
+def _outlines(m, colour, hsv, w, h):
     lab, st = _cc(m); out = []
     for i in range(1, len(st)):
         x, y, bw, bh, area = st[i]
@@ -367,25 +398,50 @@ def _stamp_regions(im):
         marks = [j for j in ids if st[j][4] >= max(4, area / 2000)]
         hollow = inside - area
         if len(marks) >= 3 and hollow > 0.3 * inside:
-            out.append((int(x), int(y), int(bw), int(bh)))
+            ink = (comp > 0) & (colour[y:y+bh, x:x+bw] > 0)
+            hue = int(np.median(hsv[y:y+bh, x:x+bw, 0][ink])) if ink.any() else -1
+            out.append(((int(x), int(y), int(bw), int(bh)), hue))
     return out
+
+
+def _stamp_colour_pixels(im, stamps):
+    """Pixels inside each stamp's box that have that stamp's ink colour."""
+    out = np.zeros(im.shape[:2], np.uint8)
+    if not stamps:
+        return out
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); coloured = _ink_mask(hsv) > 0
+    for (x, y, bw, bh), hue in stamps:
+        if hue < 0:
+            continue
+        box = (slice(max(0, y - 4), y + bh + 4), slice(max(0, x - 4), x + bw + 4))
+        diff = np.abs(hsv[box][..., 0].astype(int) - hue)
+        same = coloured[box] & (np.minimum(diff, 180 - diff) <= 12)  # hue is circular
+        out[box] |= same.astype(np.uint8)
+    # Anti-aliased edges of the stamp ink are paler and less saturated.
+    return cv2.dilate(out, np.ones((3, 3), np.uint8))
 
 def _lines(b, w):
     k = max(25, w // 14)
     return cv2.bitwise_or(cv2.morphologyEx(b, cv2.MORPH_OPEN, np.ones((1, k), np.uint8)), cv2.morphologyEx(b, cv2.MORPH_OPEN, np.ones((k, 1), np.uint8)))
 
-def _signature_regions(im, exclude=()):
-    """Connected strokes clearly larger than the page's text, sparse, and irregular."""
+def _signature_regions(im, stamps=()):
+    """Connected strokes clearly larger than the page's text, sparse, and irregular.
+
+    stamps: [(box, hue)] from _stamps. Only ink of each stamp's own colour inside its box
+    is ignored, so a signature written across a stamp is kept.
+    """
     g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY); H, W = g.shape
-    s = 1000.0 / W; g = cv2.resize(g, None, fx=s, fy=s, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)
+    s = 1000.0 / W
+    small = lambda a, mode: cv2.resize(a, None, fx=s, fy=s, interpolation=mode)
+    g = small(g, cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)
+    stamp_ink = small(_stamp_colour_pixels(im, stamps), cv2.INTER_NEAREST)
     H, W = g.shape
-    b = (g < min(170, cv2.threshold(g, 0, 255, cv2.THRESH_OTSU)[0] + 20)).astype(np.uint8)
-    for x, y, bw, bh in exclude:
-        b[max(0, int(y*s)-3):int((y+bh)*s)+3, max(0, int(x*s)-3):int((x+bw)*s)+3] = 0
+    b = (g < min(170, cv2.threshold(g, 0, 255, cv2.THRESH_OTSU)[0] + 20)).astype(np.uint8) & (1 - stamp_ink)
     ln = cv2.dilate(_lines(b, W), np.ones((3, 3), np.uint8)); nb = b & ~ln & 1
     raw = nb.copy()
-    # Rejoin strokes cut by removed rules, but only where a rule was removed.
-    nb = nb | (cv2.morphologyEx(nb, cv2.MORPH_CLOSE, np.ones((5, 3), np.uint8)) & (ln > 0))
+    # Rejoin strokes cut by removed rules or removed stamp ink, but only where something was removed.
+    gaps = (ln > 0) | (cv2.dilate(stamp_ink, np.ones((3, 3), np.uint8)) > 0)
+    nb = nb | (cv2.morphologyEx(nb, cv2.MORPH_CLOSE, np.ones((5, 3), np.uint8)) & gaps)
     nb = nb.astype(np.uint8)
     lab, st = _cc(nb); hs = [a[3] for a in st[1:] if 6 <= a[3] <= 40 and 3 <= a[2] <= 60]
     th = float(np.median(hs)) if hs else 14.0
@@ -446,7 +502,7 @@ def detect_signature_presence(image):
 
     try:
         image = _to_bgr(image)
-        regions = _signature_regions(image, _stamp_regions(image))
+        regions = _signature_regions(image, _stamps(image))
         return {
             "detected": bool(regions),
             "candidate_count": len(regions),
