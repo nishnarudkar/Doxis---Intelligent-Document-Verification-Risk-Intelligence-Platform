@@ -212,7 +212,7 @@ The `public_datasets` package has no additional runtime dependencies beyond the 
 pip install -r requirements.txt
 
 # Required to download SROIE, CORD, and RVL-CDIP via HuggingFace
-pip install "datasets>=2.19"
+pip install -r requirements-eval.txt
 ```
 
 MIDV-500 and EPHOIE require manual download; no additional Python dependency is needed beyond the standard library.

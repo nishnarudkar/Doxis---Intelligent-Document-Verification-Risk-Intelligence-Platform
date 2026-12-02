@@ -142,6 +142,7 @@ Doxis/
 ├── app.py                                  # Streamlit review dashboard entry point
 ├── requirements.txt                        # Core runtime & test dependencies
 ├── requirements-ocr.txt                    # Optional PaddleOCR 2.x + CPU PaddlePaddle pins
+├── requirements-eval.txt                   # Optional dataset downloads + synthetic dataset generator
 │
 ├── config/
 │   ├── settings.py                         # File limits, paths, Ollama URL & model
@@ -247,8 +248,20 @@ pip install -r requirements.txt
 | `pydantic` | `>=2.7,<3.0` | Schema validation & JSON serialization |
 | `pandas` | `>=2.2` | Tabular display and evaluation data processing |
 | `pytest` | `>=8.0` | Automated test runner |
-| `qrcode[pil]` | `>=7.4` | QR code generation for test fixtures |
 | `pyyaml` | `>=6.0` | Dataset registry configuration (`datasets.yaml`) |
+
+### Optional: Evaluation Tools (`requirements-eval.txt`)
+
+```powershell
+pip install -r requirements-eval.txt
+```
+
+| Package | Version | Purpose |
+|---|---|---|
+| `datasets` | `>=2.19` | Downloads of SROIE, CORD and RVL-CDIP from Hugging Face |
+| `python-barcode` | `>=0.15` | Code 128 barcodes in `scripts/generate_dataset.py` |
+
+The app and the tests do not need them. FUNSD downloads without them.
 
 ### Optional: Tesseract OCR (Fallback Engine)
 
@@ -419,7 +432,7 @@ Doxis includes an evaluation harness for six public document benchmarks (`FUNSD`
 # Self-test the evaluation pipeline (requires FUNSD prepared locally)
 python scripts/evaluate_public_datasets.py --datasets funsd --predictor echo
 
-# Download & prepare FUNSD (requires: pip install "datasets>=2.19")
+# Download & prepare FUNSD (SROIE, CORD and RVL-CDIP need: pip install -r requirements-eval.txt)
 python scripts/download_public_datasets.py --datasets funsd
 python scripts/prepare_public_datasets.py --datasets funsd
 python scripts/evaluate_public_datasets.py --datasets funsd --predictor doxis --max-samples 20
