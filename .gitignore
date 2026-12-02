@@ -12,3 +12,7 @@ reports/*
 
 # Keep the datasets/ directory itself tracked via a placeholder
 !/datasets/.gitkeep
+
+# The user's own real documents and their labels (private, never commit)
+/real_documents/*
+!/real_documents/README.md
