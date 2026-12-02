@@ -217,8 +217,8 @@ cd Doxis---Intelligent-Document-Verification-Risk-Intelligence-Platform
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 
-# 3. Install core dependencies
-pip install -r requirements.txt
+# 3. Install core and OCR dependencies (without OCR, scans and photos fall back to Tesseract or the PDF text layer)
+pip install -r requirements.txt -r requirements-ocr.txt
 
 # 4. Launch the Streamlit dashboard
 streamlit run app.py
@@ -246,7 +246,7 @@ pip install -r requirements.txt
 | `pytesseract` | `>=0.3.10` | Python wrapper for Tesseract OCR fallback |
 | `zxing-cpp` | `>=2.2` | QR code & linear barcode decoding (falls back to OpenCV if absent) |
 | `pydantic` | `>=2.7,<3.0` | Schema validation & JSON serialization |
-| `pandas` | `>=2.2` | Tabular display and evaluation data processing |
+| `pandas` | `>=2.2` | Table display in the Streamlit dashboard (required by Streamlit; not imported by Doxis code) |
 | `pytest` | `>=8.0` | Automated test runner |
 | `pyyaml` | `>=6.0` | Dataset registry configuration (`datasets.yaml`) |
 
