@@ -198,12 +198,30 @@ def test_straight_slanted_line_is_not_a_signature(angle):
     assert not vd.detect_signature_presence(im)["detected"]
 
 
-def test_known_gap_signature_across_a_stamp():
-    """Documented limitation: a dark signature drawn across a stamp splits the outline and merges
-    with the stamp text, so usually neither is found. Update this test when that is fixed."""
-    im = signature(stamp(page()), x=600, y=1320)
+@pytest.mark.parametrize("colour,shape", [(RED, "ring"), (BLUE, "box"), ((140, 40, 120), "ring")])
+@pytest.mark.parametrize("x,y", [(600, 1320), (650, 1260), (700, 1350)])
+def test_signature_across_a_stamp_finds_both(colour, shape, x, y):
+    """Dark ink touching the stamp's coloured ink bridges the outline, and only the stamp's own
+    colour is removed before the signature search, so a signature across a stamp keeps both."""
+    im = signature(stamp(page(), colour, shape), x=x, y=y)
+    result = vd.detect_stamp_presence(im)
+    assert result["detected"] and result["region_count"] == 1
+    assert vd.detect_signature_presence(im)["detected"]
+
+
+def test_stamp_next_to_black_text_is_found_once():
+    """The colour-only and the bridged mask both see this stamp; it is reported once."""
+    im = stamp(page(lines=30), x=600, y=700)
+    result = vd.detect_stamp_presence(im)
+    assert result["detected"] and result["region_count"] == 1
+
+
+def test_known_gap_signature_in_the_stamps_own_colour():
+    """Documented limitation: a signature in the stamp's own ink colour merges with the outline, so
+    the shape no longer looks like a stamp. The signature itself is still found. Update when fixed."""
+    im = signature(stamp(page(), BLUE, "box"), x=600, y=1320, colour=BLUE)
     assert not vd.detect_stamp_presence(im)["detected"]
-    assert not vd.detect_signature_presence(im)["detected"]
+    assert vd.detect_signature_presence(im)["detected"]
 
 
 def test_stamp_text_is_not_a_signature():
