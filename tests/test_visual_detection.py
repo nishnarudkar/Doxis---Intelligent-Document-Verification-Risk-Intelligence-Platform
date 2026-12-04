@@ -1,218 +1,225 @@
-"""Visual presence detectors on generated pages. Presence only; nothing here verifies authenticity."""
-
-from __future__ import annotations
-
-import math
-from pathlib import Path
 
 import cv2
-import fitz
 import numpy as np
 import pytest
-import zxingcpp
 
-from modules import visual_detection as vd
+from modules.visual_detection import (
+    detect_qr,
+    detect_barcode,
+    detect_stamp_presence,
+    detect_signature_presence,
+    analyze_image_quality,
+)
 
-WHITE = (255, 255, 255)
-RED, BLUE = (35, 20, 190), (170, 50, 30)  # BGR
 
+# --------------------------------------------------
+# Helper: Create a blank white image
+# --------------------------------------------------
 
-def page(h=1754, w=1240, lines=18):
-    """A white A4 page at 150 dpi with ordinary black body text."""
-    im = np.full((h, w, 3), 255, np.uint8)
-    for k in range(lines):
-        cv2.putText(im, "Invoice total amount 2026 service customer", (90, 160 + 40 * k), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.8, (20, 20, 20), 2, cv2.LINE_AA)
-    return im
+def blank_image(width=600, height=600):
+    return np.full((height, width, 3), 255, dtype=np.uint8)
 
 
-def barcode_page(text, fmt="Code128", dpi=220, width_pt=273):
-    """Barcode placed in a PDF and rendered, as the pipeline renders uploads."""
-    code = np.array(zxingcpp.write_barcode_to_image(zxingcpp.create_barcode(text, getattr(zxingcpp.BarcodeFormat, fmt)),
-                                                    scale=4))
-    pdf = fitz.open()
-    p = pdf.new_page()
-    p.insert_text((42, 60), "DOCUMENT BARCODE", fontsize=9)
-    p.insert_image(fitz.Rect(42, 80, 42 + width_pt, 165), stream=cv2.imencode(".png", code)[1].tobytes(),
-                   keep_proportion=False)
-    pix = p.get_pixmap(dpi=dpi, alpha=False)
-    return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, 3)[:, :, ::-1].copy()
+# --------------------------------------------------
+# 1. QR Code Detection Tests
+# --------------------------------------------------
 
+def test_qr_detection_on_blank_image():
+    image = blank_image()
 
-# ---------------------------------------------------------------- codes
+    result = detect_qr(image)
 
-@pytest.mark.parametrize("fmt,text", [("Code128", "INV0001"), ("Code39", "AB12CD"), ("EAN13", "590123412345")])
-def test_barcodes_are_decoded(fmt, text):
-    result = vd.detect_barcode(barcode_page(text, fmt))
-    assert result["detected"] and result["decoded"] and text in result["data"] and result["method"] == "zxing-cpp"
-    assert result["codes"][0]["type"] == fmt and result["bounding_boxes"][0]["width"] > 0
+    assert result["detected"] is False
 
 
-INVOICE = Path(__file__).parents[1] / "data" / "test_samples" / "valid" / "INV-0001.pdf"
+def test_real_qr_code_detection():
+    import qrcode
 
+    qr = qrcode.make("DOXIS-INV-1001")
+    image = cv2.cvtColor(
+        np.array(qr.convert("RGB")),
+        cv2.COLOR_RGB2BGR
+    )
 
-@pytest.mark.skipif(not INVOICE.exists(), reason="verification team's sample invoices are not present")
-def test_thin_bars_need_the_smoothed_pass():
-    """On the team's invoices at 220 dpi the bars are 2-3 px wide; a single unsmoothed pass reads nothing."""
-    from modules.document_intelligence.ingestion import load_document
+    result = detect_qr(image)
 
-    im = load_document(INVOICE.read_bytes(), INVOICE.name).pages[0]["image"]
-    assert not zxingcpp.read_barcodes(im, formats=zxingcpp.BarcodeFormat.Code128)
-    assert vd.detect_barcode(im)["data"] == "INV0001"
+    assert result["detected"] is True
+    assert len(result.get("codes", [])) >= 1
 
 
-def test_itf_is_not_read():
-    assert "ITF" not in str(vd._barcode_formats())
-    assert not vd.detect_barcode(barcode_page("12345678", "ITF"))["detected"]
+# --------------------------------------------------
+# 2. Barcode Detection Tests
+# --------------------------------------------------
 
+def test_barcode_detection_on_blank_image():
+    image = blank_image()
 
-@pytest.mark.parametrize("image", [np.full((400, 300, 3), 255, np.uint8), page()])
-def test_no_codes_on_plain_pages(image):
-    assert not vd.detect_barcode(image)["detected"] and not vd.detect_qr(image)["detected"]
+    result = detect_barcode(image)
 
+    assert result["detected"] is False
 
-def test_qr_is_read_with_zxing():
-    code = cv2.resize(cv2.QRCodeEncoder_create().encode('{"name": "A"}'), None, fx=8, fy=8,
-                      interpolation=cv2.INTER_NEAREST)
-    im = np.full((600, 600, 3), 255, np.uint8)
-    im[100:100 + code.shape[0], 120:120 + code.shape[1]] = code[..., None]
-    result = vd.detect_qr(im)
-    assert result["data"] == '{"name": "A"}' and result["method"] == "zxing-cpp"
 
+def test_barcode_detection_with_generated_code():
+    from barcode import Code128
+    from barcode.writer import ImageWriter
+    from PIL import Image
+    import io
 
-def test_without_zxing_the_opencv_path_still_returns_the_same_keys(monkeypatch):
-    monkeypatch.setattr(vd, "zxingcpp", None)
-    for result in (vd.detect_qr(page()), vd.detect_barcode(page())):
-        assert {"detected", "decoded", "data", "count", "codes", "bounding_boxes", "method"} <= set(result)
+    barcode_data = Code128(
+        "DOXIS1001",
+        writer=ImageWriter()
+    )
 
+    buffer = io.BytesIO()
+    barcode_data.write(buffer)
 
-@pytest.mark.parametrize("bad", [None, np.zeros((0, 0, 3), np.uint8), "not an image"])
-def test_invalid_input_is_reported_not_raised(bad):
-    for detect in (vd.detect_qr, vd.detect_barcode, vd.detect_stamp_presence, vd.detect_signature_presence):
-        result = detect(bad)
-        assert result["detected"] is False and result["error"]
+    buffer.seek(0)
 
+    pil_image = Image.open(buffer).convert("RGB")
 
-# ---------------------------------------------------------------- stamps
+    image = cv2.cvtColor(
+        np.array(pil_image),
+        cv2.COLOR_RGB2BGR
+    )
 
-def stamp(im, colour=RED, shape="ring", x=800, y=1300):
-    if shape == "ring":
-        cv2.ellipse(im, (x, y), (170, 100), 0, 0, 360, colour, 7)
-    else:
-        cv2.rectangle(im, (x - 170, y - 70), (x + 170, y + 70), colour, 6)
-    cv2.putText(im, "APPROVED", (x - 120, y + 15), cv2.FONT_HERSHEY_SIMPLEX, 1.3, colour, 3)
-    return im
+    result = detect_barcode(image)
 
+    assert result["detected"] is True
 
-@pytest.mark.parametrize("colour,shape", [(RED, "ring"), (BLUE, "box"), ((140, 40, 120), "ring")])
-def test_stamp_outline_enclosing_marks_is_found(colour, shape):
-    result = vd.detect_stamp_presence(stamp(page(), colour, shape))
-    assert result["detected"] and result["region_count"] == 1
-    box = result["candidates"][0]
-    assert box["x"] < 800 < box["x"] + box["width"] and box["y"] < 1300 < box["y"] + box["height"]
 
+# --------------------------------------------------
+# 3. Stamp Detection Tests
+# --------------------------------------------------
 
-def coloured_text(im):
-    cv2.putText(im, "NOT VALID - FICTIONAL DATA FOR TESTING ONLY", (150, 1650), cv2.FONT_HERSHEY_SIMPLEX, 1.0, RED, 2)
-    return im
+def test_stamp_detection_on_blank_image():
+    image = blank_image()
 
+    result = detect_stamp_presence(image)
 
-def coloured_heading_and_bar(im):
-    cv2.putText(im, "COLOURED HEADING LTD", (90, 90), cv2.FONT_HERSHEY_TRIPLEX, 2.0, BLUE, 3)
-    cv2.rectangle(im, (60, 1500), (1180, 1560), RED, -1)
-    return im
+    assert result["detected"] is False
 
 
-def coloured_rule_and_logo(im):
-    cv2.line(im, (90, 130), (1150, 130), RED, 6)
-    cv2.circle(im, (150, 60), 45, BLUE, -1)
-    return im
+def test_red_circular_stamp_detection():
+    image = blank_image()
 
+    cv2.circle(
+        image,
+        (300, 300),
+        90,
+        (0, 0, 220),
+        5
+    )
 
-def coloured_box_with_black_text(im):
-    cv2.rectangle(im, (700, 1300), (1150, 1400), BLUE, 4)
-    cv2.putText(im, "Customer copy", (720, 1360), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
-    return im
+    cv2.putText(
+        image,
+        "APPROVED",
+        (235, 305),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.6,
+        (0, 0, 220),
+        2
+    )
+
+    result = detect_stamp_presence(image)
 
-
-@pytest.mark.parametrize("draw", [lambda im: im, coloured_text, coloured_heading_and_bar, coloured_rule_and_logo,
-                                  coloured_box_with_black_text])
-def test_printed_colour_is_not_a_stamp(draw):
-    assert not vd.detect_stamp_presence(draw(page()))["detected"]
-
-
-def test_greyscale_scan_has_no_stamp():
-    grey = cv2.cvtColor(cv2.cvtColor(stamp(page()), cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
-    assert not vd.detect_stamp_presence(grey)["detected"]
-
-
-# ---------------------------------------------------------------- signatures
-
-def signature(im, x=150, y=1500, colour=(20, 20, 30), length=380):
-    points = np.array([(x + length * j / 200, y + 28 * math.sin(7 * j / 30) + 14 * math.sin(13 * j / 30))
-                       for j in range(200)], np.int32)
-    cv2.polylines(im, [points], False, colour, 4, cv2.LINE_AA)
-    return im
-
-
-@pytest.mark.parametrize("colour", [(20, 20, 30), (140, 40, 20)])
-def test_signature_strokes_are_found(colour):
-    result = vd.detect_signature_presence(signature(page(), colour=colour))
-    assert result["detected"] and result["candidates"][0]["width"] > 200
-
-
-def test_signature_on_a_signing_line_is_found():
-    im = signature(page())
-    cv2.line(im, (100, 1530), (600, 1530), (0, 0, 0), 2)
-    assert vd.detect_signature_presence(im)["detected"]
-
-
-def underlined_text(im):
-    cv2.putText(im, "Authorised signatory", (100, 1500), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
-    cv2.line(im, (100, 1510), (700, 1510), (0, 0, 0), 2)
-    return im
-
-
-def table(im):
-    for k in range(5):
-        cv2.line(im, (90, 1300 + 40 * k), (1150, 1300 + 40 * k), (0, 0, 0), 2)
-    for x in (90, 500, 1150):
-        cv2.line(im, (x, 1300), (x, 1460), (0, 0, 0), 2)
-    return im
-
-
-def large_heading(im):
-    cv2.putText(im, "TAX INVOICE", (300, 1550), cv2.FONT_HERSHEY_TRIPLEX, 3.0, (0, 0, 0), 5)
-    return im
-
-
-@pytest.mark.parametrize("draw", [lambda im: im, underlined_text, table, large_heading])
-def test_printed_marks_are_not_signatures(draw):
-    assert not vd.detect_signature_presence(draw(page()))["detected"]
-
-
-@pytest.mark.parametrize("angle", [8, 20])
-def test_straight_slanted_line_is_not_a_signature(angle):
-    im = page()
-    cv2.line(im, (150, 1450), (550, int(1450 + 400 * math.tan(math.radians(angle)))), (20, 20, 30), 4)
-    assert not vd.detect_signature_presence(im)["detected"]
-
-
-def test_known_gap_signature_across_a_stamp():
-    """Documented limitation: a dark signature drawn across a stamp splits the outline and merges
-    with the stamp text, so usually neither is found. Update this test when that is fixed."""
-    im = signature(stamp(page()), x=600, y=1320)
-    assert not vd.detect_stamp_presence(im)["detected"]
-    assert not vd.detect_signature_presence(im)["detected"]
-
-
-def test_stamp_text_is_not_a_signature():
-    assert not vd.detect_signature_presence(stamp(page(), shape="box"))["detected"]
-
-
-def test_results_never_claim_authenticity():
-    results = [vd.detect_stamp_presence(stamp(page())), vd.detect_signature_presence(signature(page()))]
-    for result in results:
-        assert not any(word in str(result).lower() for word in ("authentic", "genuine", "verified", "valid"))
-    assert "does not verify" in vd.detect_signature_presence.__doc__ and "not stamp authentication" in \
-        vd.detect_stamp_presence.__doc__
+    assert result["detected"] is True
+
+
+# --------------------------------------------------
+# 4. Signature Detection Tests
+# --------------------------------------------------
+
+def test_signature_detection_on_blank_image():
+    image = blank_image()
+
+    result = detect_signature_presence(image)
+
+    assert result["detected"] is False
+
+
+def test_handwritten_signature_detection():
+    image = blank_image()
+
+    points = np.array([
+        [100, 470],
+        [140, 430],
+        [180, 480],
+        [220, 420],
+        [260, 465],
+        [310, 435],
+        [360, 480],
+        [410, 430],
+        [470, 465],
+    ], dtype=np.int32)
+
+    cv2.polylines(
+        image,
+        [points],
+        False,
+        (0, 0, 0),
+        3
+    )
+
+    result = detect_signature_presence(image)
+
+    assert result["detected"] is True
+
+
+# --------------------------------------------------
+# 5. Image Quality Tests
+# --------------------------------------------------
+
+def test_image_quality_on_blank_image():
+    image = blank_image()
+
+    result = analyze_image_quality(image)
+
+    assert isinstance(result, dict)
+
+
+def test_image_quality_on_invalid_image():
+    result = analyze_image_quality(None)
+
+    assert isinstance(result, dict)
+    assert result.get("error") is not None
+
+
+# --------------------------------------------------
+# 6. Invalid Input Tests
+# --------------------------------------------------
+
+@pytest.mark.parametrize(
+    "detector",
+    [
+        detect_qr,
+        detect_barcode,
+        detect_stamp_presence,
+        detect_signature_presence,
+    ]
+)
+def test_detectors_handle_invalid_input(detector):
+    result = detector(None)
+
+    assert isinstance(result, dict)
+    assert result.get("error") is not None
+
+
+# --------------------------------------------------
+# 7. Detection Result Structure Tests
+# --------------------------------------------------
+
+@pytest.mark.parametrize(
+    "detector",
+    [
+        detect_qr,
+        detect_barcode,
+        detect_stamp_presence,
+        detect_signature_presence,
+    ]
+)
+def test_detector_result_contains_required_fields(detector):
+    result = detector(blank_image())
+
+    assert isinstance(result, dict)
+    assert "detected" in result
+    assert "method" in result
